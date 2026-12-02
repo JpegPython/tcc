@@ -1,0 +1,255 @@
+% !TEX root = ../template.tex
+
+\section{Experimentos e Resultados}
+\label{sec:resultados}
+
+Esta seção descreve o ambiente experimental e apresenta os resultados das 96 execuções: primeiro a qualidade dos modelos, depois o custo de treinamento e de inferência e, por fim, o compromisso entre os dois, com a escolha do \textit{sweet spot} em cada conjunto de dados. A WiSARD é analisada separadamente, e a seção termina com a discussão dos resultados e das limitações do estudo. Todos os valores são médias das três execuções (\textit{seeds} 1, 2 e 3), com o desvio padrão indicado por $\pm$.
+
+\subsection{Configuração do Ambiente}
+\label{sec:ambiente}
+
+Os experimentos foram executados no servidor NVIDIA DGX-1 do Instituto de Computação da UFF, usando uma GPU NVIDIA Tesla P100-SXM2 de 16~GB (arquitetura Pascal, 3.584 núcleos CUDA), reservada de forma exclusiva pela escala de uso do laboratório. O servidor tem dois processadores Intel Xeon E5-2698 v4, de 2,2~GHz e 20 núcleos cada, e 512~GB de memória RAM. O código foi executado em um contêiner Docker com PyTorch 2.4.1 e torchvision (CUDA 11.8 e cuDNN 9), sobre o \textit{driver} NVIDIA 465.19.01, além das bibliotecas scikit-learn, para as métricas de qualidade, thop, para a contagem de MACs, e CodeCarbon, para a medição de energia de CPU e RAM. % TODO: informar as versões do Python e do CodeCarbon.
+Os modelos CNN vêm da biblioteca torchvision, e a WiSARD foi implementada pelo autor em PyTorch. O código, os programas de preparação dos dados e os resultados de cada execução estão disponíveis no repositório do trabalho\footnote{Disponível em: \url{https://github.com/JpegPython/tcc}.}.
+
+Nas GPUs da arquitetura Pascal, o contador de energia acumulada da NVML não está disponível, e o CodeCarbon registrou consumo zero para a GPU. Por isso, a potência da GPU foi amostrada diretamente pela NVML a cada 0,5 segundo e integrada no tempo (Seção~\ref{sec:metricas-custo}). Antes dos experimentos, as leituras foram conferidas com a ferramenta \texttt{nvidia-smi} e coincidiram.
+
+A potência ociosa medida antes de cada execução teve média de 57,1~W no total e de 45,1~W só na GPU, variando de 41,4 a 49,4~W. Esses valores são compatíveis com uma P100 sem carga, o que confirma que nenhuma das 96 execuções foi afetada por outro processo na GPU. A Tabela~\ref{tab:visao-geral} resume o custo total dos experimentos.
+
+\begin{table}[!ht]
+\centering
+\caption{Custo total das 96 execuções, por família de modelos. Fonte: o autor.}
+\label{tab:visao-geral}
+\begin{tabular}{| >{\raggedright\arraybackslash}p{4.4cm} | c | c |}
+\hline
+\textbf{Família} & \textbf{Tempo de treino} & \textbf{Energia de treino} \\ \hline
+\textit{Red AI} (VGG16, ResNet50, ResNet18) & 9,6 h & 2,26 kWh (70\%) \\ \hline
+\textit{Green AI} (MobileNets e SqueezeNet) & 6,7 h & 0,97 kWh (30\%) \\ \hline
+WiSARD & 5 min & 0,006 kWh (0,2\%) \\ \hline
+\textbf{Total} & \textbf{16,3 h} & \textbf{3,24 kWh (318 g CO\textsubscript{2}eq)} \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Resultados de Qualidade}
+\label{sec:res-qualidade}
+
+As Tabelas~\ref{tab:qualidade} e~\ref{tab:acuracia} apresentam, respectivamente, o F1 macro e a acurácia de cada modelo no conjunto de teste.
+
+\begin{table}[!ht]
+\centering
+\caption[F1 macro no conjunto de teste]{F1 macro no conjunto de teste (média $\pm$ desvio padrão entre três \textit{seeds}). Em negrito, o melhor resultado de cada conjunto. Fonte: o autor.}
+\label{tab:qualidade}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{| l | c | c | c | c |}
+\hline
+\textbf{Modelo} & \textbf{PlantVillage} & \textbf{PlantDoc} & \textbf{FieldPlant} & \textbf{Cassava} \\ \hline
+VGG16 & \textbf{0,996 $\pm$ 0,001} & 0,594 $\pm$ 0,005 & 0,795 $\pm$ 0,057 & \textbf{0,767 $\pm$ 0,013} \\ \hline
+ResNet50 & 0,995 $\pm$ 0,002 & \textbf{0,654 $\pm$ 0,014} & \textbf{0,863 $\pm$ 0,008} & 0,758 $\pm$ 0,006 \\ \hline
+ResNet18 & 0,992 $\pm$ 0,004 & 0,612 $\pm$ 0,014 & 0,839 $\pm$ 0,006 & 0,721 $\pm$ 0,016 \\ \hline
+MobileNetV2 & 0,991 $\pm$ 0,006 & 0,638 $\pm$ 0,012 & 0,837 $\pm$ 0,009 & 0,730 $\pm$ 0,013 \\ \hline
+MobileNetV3-L & 0,992 $\pm$ 0,005 & 0,622 $\pm$ 0,002 & 0,826 $\pm$ 0,024 & 0,729 $\pm$ 0,014 \\ \hline
+MobileNetV3-S & 0,990 $\pm$ 0,002 & 0,534 $\pm$ 0,012 & 0,806 $\pm$ 0,051 & 0,703 $\pm$ 0,017 \\ \hline
+SqueezeNet 1.1 & 0,972 $\pm$ 0,006 & 0,495 $\pm$ 0,025 & 0,758 $\pm$ 0,009 & 0,698 $\pm$ 0,013 \\ \hline
+WiSARD & 0,535 $\pm$ 0,013 & 0,080 $\pm$ 0,004 & 0,125 $\pm$ 0,001 & 0,161 $\pm$ 0,003 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Acurácia no conjunto de teste (média de três \textit{seeds}). Fonte: o autor.}
+\label{tab:acuracia}
+\small
+\begin{tabular}{| l | c | c | c | c |}
+\hline
+\textbf{Modelo} & \textbf{PlantVillage} & \textbf{PlantDoc} & \textbf{FieldPlant} & \textbf{Cassava} \\ \hline
+VGG16 & 0,996 & 0,596 & 0,893 & 0,871 \\ \hline
+ResNet50 & 0,996 & 0,661 & 0,928 & 0,863 \\ \hline
+ResNet18 & 0,992 & 0,620 & 0,913 & 0,842 \\ \hline
+MobileNetV2 & 0,990 & 0,650 & 0,912 & 0,848 \\ \hline
+MobileNetV3-L & 0,992 & 0,633 & 0,905 & 0,848 \\ \hline
+MobileNetV3-S & 0,990 & 0,544 & 0,891 & 0,832 \\ \hline
+SqueezeNet 1.1 & 0,974 & 0,503 & 0,868 & 0,833 \\ \hline
+WiSARD & 0,659 & 0,129 & 0,531 & 0,604 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Laboratório $\times$ \textit{in loco}.} No PlantVillage, todas as CNNs superam 0,97 de F1 macro, e as seis melhores ficam a menos de 0,6 ponto umas das outras. Com fotos padronizadas, o problema está praticamente resolvido por qualquer CNN pré-treinada, e a escolha do modelo quase não afeta a qualidade. Nos conjuntos \textit{in loco}, o F1 macro do melhor modelo cai para 0,65--0,86, e a diferença entre as arquiteturas passa a ser relevante. O PlantDoc foi o mais difícil: tem poucas imagens por classe (cerca de 70 no treino), 27 classes visualmente parecidas e fotos muito heterogêneas. A Figura~\ref{fig:datasets} ilustra a diferença entre os dois cenários.
+
+\textbf{\textit{Red AI} $\times$ \textit{Green AI}.} O melhor resultado de cada conjunto veio de uma CNN robusta: VGG16 no PlantVillage e no Cassava, ResNet50 no PlantDoc e no FieldPlant. A vantagem, porém, é pequena: a melhor CNN leve fica a 0,4 ponto no PlantVillage (MobileNetV3-L), a 1,6 ponto no PlantDoc, a 2,6 pontos no FieldPlant e a 3,7 pontos no Cassava (MobileNetV2 nos três). O tamanho do modelo também não garante qualidade: a VGG16, a maior de todas, ficou entre as piores no PlantDoc (0,594) e no FieldPlant (0,795), abaixo da MobileNetV2 e da MobileNetV3-L nesses dois conjuntos.
+
+\textbf{Estabilidade.} Na maioria dos casos, o desvio padrão entre as \textit{seeds} ficou abaixo de 0,025. As exceções foram a VGG16 ($\pm$0,057) e a MobileNetV3-Small ($\pm$0,051) no FieldPlant, cujos resultados variaram bastante de uma execução para outra; para esses dois modelos, a média é menos representativa.
+
+\textbf{Acurácia $\times$ F1 macro.} Nos conjuntos desbalanceados, a acurácia das CNNs (Tabela~\ref{tab:acuracia}) é sistematicamente maior que o F1 macro: de 7 a 11 pontos no FieldPlant e de 10 a 13 pontos no Cassava. Isso indica que os erros se concentram nas classes menos frequentes, o que justifica o uso do F1 macro como métrica principal (Seção~\ref{sec:metricas-qualidade}).
+
+\subsection{Resultados de Custo}
+\label{sec:res-custo}
+
+\subsubsection{Custo de Treinamento}
+\label{sec:res-treino}
+
+A Tabela~\ref{tab:custo-treino} apresenta a energia de treino líquida e o tempo de treino de cada modelo.
+
+\begin{table}[!ht]
+\centering
+\caption{Energia de treino líquida (kWh) e tempo de treino (min) por modelo e conjunto de dados (média de três execuções). Fonte: o autor.}
+\label{tab:custo-treino}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{| l | c | c | c | c | c | c | c | c |}
+\hline
+\multirow{2}{*}{\textbf{Modelo}} & \multicolumn{2}{c|}{\textbf{PlantVillage}} & \multicolumn{2}{c|}{\textbf{PlantDoc}} & \multicolumn{2}{c|}{\textbf{FieldPlant}} & \multicolumn{2}{c|}{\textbf{Cassava}} \\ \cline{2-9}
+ & \textbf{kWh} & \textbf{min} & \textbf{kWh} & \textbf{min} & \textbf{kWh} & \textbf{min} & \textbf{kWh} & \textbf{min} \\ \hline
+VGG16 & 0,1428 & 41,5 & 0,0199 & 6,4 & 0,0559 & 18,0 & 0,1186 & 34,1 \\ \hline
+ResNet50 & 0,0712 & 22,3 & 0,0092 & 3,4 & 0,0392 & 18,2 & 0,0447 & 13,7 \\ \hline
+ResNet18 & 0,0209 & 6,9 & 0,0036 & 2,5 & 0,0162 & 15,7 & 0,0258 & 8,4 \\ \hline
+MobileNetV2 & 0,0217 & 9,1 & 0,0045 & 3,0 & 0,0208 & 19,1 & 0,0196 & 8,0 \\ \hline
+MobileNetV3-L & 0,0176 & 7,5 & 0,0041 & 3,1 & 0,0137 & 14,4 & 0,0149 & 6,3 \\ \hline
+MobileNetV3-S & 0,0081 & 4,4 & 0,0025 & 3,0 & 0,0103 & 15,9 & 0,0079 & 4,8 \\ \hline
+SqueezeNet 1.1 & 0,0140 & 5,7 & 0,0029 & 3,0 & 0,0164 & 19,2 & 0,0166 & 7,4 \\ \hline
+WiSARD & 0,00002 & 0,1 & 0,00004 & 0,1 & 0,0004 & 1,1 & 0,00007 & 0,2 \\ \hline
+\end{tabular}
+\end{table}
+
+Nos conjuntos maiores, PlantVillage e Cassava, o custo acompanha o tamanho do modelo: a VGG16 consumiu de 15 a 18 vezes mais energia que a MobileNetV3-Small, e a ResNet50, de 2 a 4 vezes mais que a MobileNetV2 e a MobileNetV3-Large. A VGG16 foi o modelo mais caro em todos os conjuntos.
+
+\textbf{Energia, e não tempo, como medida de custo.} No PlantDoc e no FieldPlant, o tempo de treino foi parecido entre as CNNs (cerca de 3 minutos no PlantDoc, exceto a VGG16, e de 14 a 19 minutos no FieldPlant), mas a energia não. No FieldPlant, por exemplo, a potência média da GPU durante o treino foi de 198~W na VGG16 e de apenas 56~W na MobileNetV3-Small. Nesses conjuntos, de imagens pequenas ou em pouca quantidade, o gargalo do treino é a leitura e a preparação das imagens na CPU, e não o cálculo na GPU: os modelos leves deixam a GPU ociosa parte do tempo e, por isso, consomem menos energia no mesmo intervalo. Esse resultado mostra que o tempo de treino não é uma medida confiável de custo e reforça a escolha da energia medida como métrica principal.
+
+\textbf{Parada antecipada.} O número médio de épocas executadas variou de 10 a 20, e vários modelos pararam antes do limite. Isso reduziu o custo sem prejudicar a qualidade, porque os pesos restaurados são sempre os da melhor época na validação.
+
+\subsubsection{Custo de Inferência}
+\label{sec:res-inferencia}
+
+As medidas de inferência dependem pouco do conjunto de dados, já que a arquitetura é a mesma e muda apenas a última camada. A Tabela~\ref{tab:custo-inferencia} apresenta as médias por modelo.
+
+\begin{table}[!ht]
+\centering
+\caption[Custo de inferência por modelo]{Parâmetros, MACs por imagem, tamanho do modelo e latência por imagem (lote 1) em GPU e em CPU com um núcleo (média dos quatro conjuntos). Na WiSARD, que não tem pesos, foram ocupadas de 2,6 a 10,1 milhões de posições de memória, conforme o conjunto. Fonte: o autor.}
+\label{tab:custo-inferencia}
+\small
+\begin{tabular}{| l | C{2.4cm} | C{1.7cm} | C{1.5cm} | C{1.7cm} | C{1.7cm} |}
+\hline
+\textbf{Modelo} & \textbf{Parâmetros (milhões)} & \textbf{MACs (bilhões)} & \textbf{Tamanho (MB)} & \textbf{Latência GPU (ms)} & \textbf{Latência CPU (ms)} \\ \hline
+VGG16 & 134,3 & 15,47 & 512,4 & 4,6 & 408 \\ \hline
+ResNet50 & 23,5 & 4,13 & 90,1 & 7,3 & 123 \\ \hline
+ResNet18 & 11,2 & 1,82 & 42,7 & 2,7 & 58 \\ \hline
+MobileNetV2 & 2,2 & 0,33 & 8,8 & 6,3 & 19,5 \\ \hline
+MobileNetV3-L & 4,2 & 0,23 & 16,3 & 6,9 & 16,4 \\ \hline
+MobileNetV3-S & 1,5 & 0,06 & 6,0 & 6,2 & 8,6 \\ \hline
+SqueezeNet 1.1 & 0,7 & 0,26 & 2,8 & 2,5 & 20,2 \\ \hline
+WiSARD & -- & -- & 30--115 & 1,1--4,5 & 2,2--6,6 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Em CPU}, cenário que aproxima o uso em um dispositivo sem GPU, a diferença entre os modelos é grande e acompanha o número de MACs. A MobileNetV3-Small classificou uma imagem em 8,6~ms, contra 408~ms da VGG16: cerca de \textbf{47 vezes mais rápida}, com um modelo 85 vezes menor. A MobileNetV3-Large, com 16,4~ms, foi 7,5 vezes mais rápida que a ResNet50.
+
+\textbf{Em GPU}, a situação se inverte. As MobileNets (6,2 a 6,9~ms) foram \textbf{mais lentas} que a VGG16 (4,6~ms), a ResNet18 (2,7~ms) e a SqueezeNet (2,5~ms). Com uma imagem por vez, o tempo na GPU é dominado pelo número de camadas executadas em sequência, e não pelo número de operações; as convoluções separáveis em profundidade das MobileNets fazem poucas operações por camada e aproveitam mal o paralelismo da GPU (Seção~\ref{sec:arquiteturas}). Portanto, a vantagem das CNNs leves aparece no hardware do produtor (CPU), e não no do laboratório (GPU).
+
+A energia de inferência por imagem na GPU também favoreceu as CNNs leves (Figura~\ref{fig:f1-energia-inferencia}): a MobileNetV3-Small teve a menor energia por imagem entre as CNNs em todos os conjuntos.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_f1_energia_inferencia.png}
+  \caption[F1 macro $\times$ energia de inferência por imagem]{F1 macro no teste $\times$ energia de inferência por imagem na GPU (eixo horizontal em escala logarítmica), por conjunto de dados. A linha tracejada é a fronteira de Pareto; a faixa cinza indica F1 até 2 pontos abaixo do melhor; o círculo marca o modelo de menor energia nessa faixa; as barras verticais indicam o desvio padrão entre as \textit{seeds}. A WiSARD não aparece por estar fora da escala do eixo vertical (Tabela~\ref{tab:qualidade}). Fonte: o autor.}
+  \label{fig:f1-energia-inferencia}
+\end{figure}
+
+\subsection{Compromisso entre Qualidade e Custo}
+\label{sec:res-pareto}
+
+As Figuras~\ref{fig:f1-energia-treino} e~\ref{fig:f1-latencia-cpu} mostram o F1 macro de cada modelo em função da energia de treino líquida e da latência em CPU, respectivamente.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_f1_energia_treino.png}
+  \caption[F1 macro $\times$ energia de treino líquida]{F1 macro no teste $\times$ energia de treino líquida (eixo horizontal em escala logarítmica), por conjunto de dados. A linha tracejada é a fronteira de Pareto; a faixa cinza indica F1 até 2 pontos abaixo do melhor; o círculo marca o \textit{sweet spot}; as barras verticais indicam o desvio padrão entre as \textit{seeds}. A WiSARD não aparece por estar fora da escala do eixo vertical (Tabela~\ref{tab:qualidade}). Fonte: o autor.}
+  \label{fig:f1-energia-treino}
+\end{figure}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_f1_latencia_cpu.png}
+  \caption[F1 macro $\times$ latência em CPU]{F1 macro no teste $\times$ latência em CPU por imagem (eixo horizontal em escala logarítmica), por conjunto de dados. Os elementos são os da Figura~\ref{fig:f1-energia-treino}; aqui, o círculo marca o modelo de menor latência com F1 até 2 pontos abaixo do melhor. Fonte: o autor.}
+  \label{fig:f1-latencia-cpu}
+\end{figure}
+
+\textbf{Modelos dominados.} Alguns modelos não deveriam ser escolhidos em nenhuma situação, porque outro é ao mesmo tempo melhor e mais barato em energia de treino:
+
+\begin{itemize}
+    \item a \textbf{SqueezeNet}, dominada pela MobileNetV3-Small nos quatro conjuntos: apesar de ser o menor modelo em megabytes, teve F1 inferior e gastou mais energia;
+    \item a \textbf{VGG16}, dominada no PlantDoc e no FieldPlant;
+    \item a \textbf{ResNet18}, dominada pela MobileNetV2 no Cassava;
+    \item a \textbf{MobileNetV2}, dominada pela MobileNetV3-Large no PlantVillage e pela ResNet18 no FieldPlant.
+\end{itemize}
+
+\textbf{\textit{Sweet spot}.} A Tabela~\ref{tab:sweetspot} resume a escolha do \textit{sweet spot} pela energia de treino e do modelo de menor latência em CPU, para as tolerâncias de 2 e de 5 pontos.
+
+\begin{table}[!ht]
+\centering
+\caption[Sweet spot por conjunto de dados]{Modelo escolhido em cada conjunto: menor energia de treino líquida (\textit{sweet spot}) e menor latência em CPU, entre os modelos com F1 macro até 2 ou 5 pontos abaixo do melhor (Tabela~\ref{tab:qualidade}). Fonte: o autor.}
+\label{tab:sweetspot}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{| l | c | c | c | c |}
+\hline
+\multirow{2}{*}{\textbf{Conjunto}} & \multicolumn{2}{c|}{\textbf{Energia de treino}} & \multicolumn{2}{c|}{\textbf{Latência em CPU}} \\ \cline{2-5}
+ & \textbf{2 pontos} & \textbf{5 pontos} & \textbf{2 pontos} & \textbf{5 pontos} \\ \hline
+PlantVillage & MobileNetV3-S & MobileNetV3-S & MobileNetV3-S & MobileNetV3-S \\ \hline
+PlantDoc & MobileNetV2 & ResNet18 & MobileNetV2 & MobileNetV3-L \\ \hline
+FieldPlant & ResNet50 & MobileNetV3-L & ResNet50 & MobileNetV3-L \\ \hline
+Cassava & ResNet50 & MobileNetV3-L & ResNet50 & MobileNetV3-L \\ \hline
+\end{tabular}
+\end{table}
+
+Com tolerância de 2 pontos, o \textit{sweet spot} foi uma CNN leve no PlantVillage e no PlantDoc, e a ResNet50 no FieldPlant e no Cassava, conjuntos em que nenhuma CNN leve chegou a 2 pontos do melhor. Com tolerância de 5 pontos, a escolha passa a ser uma CNN leve em três dos quatro conjuntos, e a \textbf{MobileNetV3-Large} aparece como a opção mais equilibrada nos conjuntos \textit{in loco}, sobretudo quando o critério é a latência em CPU. A Tabela~\ref{tab:relativo} quantifica a troca entre as CNNs leves e o melhor modelo de cada conjunto.
+
+\begin{table}[!ht]
+\centering
+\caption{Qualidade, energia de treino e latência em CPU das CNNs leves em relação ao melhor modelo do conjunto (100\%). Fonte: o autor.}
+\label{tab:relativo}
+\small
+\begin{tabular}{| l | l | c | c | c |}
+\hline
+\textbf{Conjunto} & \textbf{CNN leve} & \textbf{F1} & \textbf{Energia de treino} & \textbf{Latência em CPU} \\ \hline
+PlantVillage & MobileNetV3-S & 99,4\% & 5,7\% & 2,3\% \\ \hline
+PlantDoc & MobileNetV2 & 97,6\% & 48,9\% & 15,4\% \\ \hline
+FieldPlant & MobileNetV2 & 97,0\% & 53,0\% & 15,9\% \\ \hline
+FieldPlant & MobileNetV3-L & 95,8\% & 34,9\% & 13,2\% \\ \hline
+Cassava & MobileNetV2 & 95,2\% & 16,5\% & 4,9\% \\ \hline
+Cassava & MobileNetV3-L & 95,1\% & 12,5\% & 4,0\% \\ \hline
+\end{tabular}
+\end{table}
+
+Em síntese, as CNNs leves mantiveram de 95\% a 99\% da qualidade do melhor modelo, gastando de 6\% a 53\% da sua energia de treino e de 2\% a 16\% do seu tempo de inferência em CPU.
+
+\subsection{Desempenho da WiSARD}
+\label{sec:res-wisard}
+
+A WiSARD teve o menor custo de todos os modelos: o treino levou de 8 segundos a pouco mais de 1 minuto, com energia líquida de 0,2\% a 4\% da CNN mais barata, e a latência em CPU ficou entre 2 e 7~ms. A qualidade, porém, ficou muito abaixo das CNNs: 0,535 de F1 macro no PlantVillage e de 0,08 a 0,16 nos conjuntos \textit{in loco} (Tabela~\ref{tab:qualidade}).
+
+\textbf{Classe majoritária no Cassava.} No Cassava, a WiSARD teve acurácia de 0,604 e F1 macro de apenas 0,161. Como cerca de 61\% das imagens desse conjunto pertencem a uma única classe (mosaico da mandioca), o modelo praticamente aprendeu a prever sempre essa classe. Esse caso ilustra por que a acurácia sozinha é enganosa em conjuntos desbalanceados.
+
+\textbf{\textit{Bleaching}.} O limiar escolhido na validação foi 0 no PlantVillage, no PlantDoc e no FieldPlant: o modelo considera qualquer endereço visto ao menos uma vez. Com tuplas de 16 bits, cada RAM tem 65.536 endereços possíveis, e a rede tende a memorizar os padrões do treino em vez de generalizar. No Cassava, o limiar escolhido foi 256: com tantas imagens da classe majoritária, apenas os endereços mais frequentes são considerados, o que reforça a tendência de prever essa classe.
+
+\textbf{Causas prováveis.} Três fatores ajudam a explicar o desempenho. Primeiro, a \textbf{resolução de $32 \times 32$ pixels}, na qual as lesões, que muitas vezes ocupam poucos pixels na imagem original, praticamente desaparecem. Segundo, a \textbf{comparação posição a posição}: a WiSARD compara os bits em posições fixas da imagem e, em fotos \textit{in loco}, a mesma lesão aparece em posições, escalas e fundos diferentes, sem a invariância a deslocamentos que as convoluções dão às CNNs (Seções~\ref{sec:convolucao} e~\ref{sec:wnn}). Terceiro, foi testada uma \textbf{única configuração} de hiperparâmetros. Esses resultados são coerentes com os de \citeonline{magalhaes2025}: com a WiSARD aplicada diretamente aos pixels do CIFAR-10, a melhor acurácia foi de 44\%, enquanto a abordagem híbrida, com características extraídas por uma CNN, chegou a 89,6\%.
+
+\textbf{Tamanho.} O tamanho da WiSARD (30 a 115~MB) foi maior que o das CNNs leves. Isso decorre da implementação, que armazena cada endereço visto como uma chave de 64 bits acompanhada de um contador. Nesta forma, portanto, a WiSARD tem treino e inferência muito baratos, mas não é compacta para armazenamento, o que contrasta com a viabilidade em hardware embarcado mostrada por \citeonline{delello2020} para sinais elétricos, cujos padrões são muito mais simples que imagens \textit{in loco}.
+
+\subsection{Discussão}
+\label{sec:discussao}
+
+\textbf{Para que serve um modelo maior?} Nos dados de laboratório, a resposta é clara: não compensa. A MobileNetV3-Small atingiu 99,4\% do F1 da VGG16 com 5,7\% da energia de treino e 2\% do tempo de inferência em CPU. Nos dados \textit{in loco}, os modelos robustos ainda trazem algum ganho de qualidade, de 1,6 a 3,7 pontos de F1 sobre a melhor CNN leve, mas esse ganho custa de 2 a 8 vezes mais energia de treino e de 6 a 25 vezes mais tempo de inferência em CPU. Se essa troca vale a pena depende da aplicação. Para uma ferramenta de apoio ao diagnóstico no campo, em que a decisão final pode ser confirmada por um técnico, uma perda de poucos pontos tende a ser aceitável diante da possibilidade de executar o modelo em um celular comum.
+
+\textbf{Onde está o custo.} A escolha de um modelo ``verde'' depende de onde ele será executado. Na GPU do laboratório, as MobileNets não foram mais rápidas que as CNNs robustas por imagem; na CPU, que representa o dispositivo do produtor, foram até 47 vezes mais rápidas. Uma avaliação feita apenas em GPU levaria à conclusão equivocada de que a arquitetura pouco importa para o custo de uso.
+
+\textbf{Relação com a \textit{Green AI}.} Na comparação entre a melhor CNN robusta e a melhor CNN leve de cada conjunto, a diferença de qualidade foi pequena perto da diferença de custo, que chega a uma ordem de grandeza. Esse padrão é o que \citeonline{schwartz2020} apontam como motivação da \textit{Green AI}: o custo extra de modelos maiores raramente se traduz em ganho proporcional de qualidade, e por isso eficiência e qualidade devem ser relatadas em conjunto.
+
+\textbf{Limitações.} Os resultados devem ser interpretados à luz das seguintes limitações:
+
+\begin{enumerate}
+    \item \textbf{Hiperparâmetros fixos.} Todas as CNNs usaram os mesmos hiperparâmetros, sem ajuste individual. Uma busca de hiperparâmetros (resolução de entrada, taxa de aprendizado, congelamento de camadas) chegou a ser iniciada, mas foi interrompida: a GPU reservada passou a ser compartilhada com outro usuário, e o consumo ocioso medido (94 a 178~W) mostrou que a energia dessas execuções não era confiável. Os resultados dessa busca foram descartados.
+    \item \textbf{Latência em CPU como aproximação.} A latência foi medida em um núcleo de um processador de servidor, e não em um celular. Os valores absolutos em um dispositivo móvel tendem a ser maiores, mas a ordem entre os modelos e as razões entre eles devem se manter.
+    \item \textbf{Energia de CPU e RAM estimada.} As parcelas de CPU e RAM foram estimadas pelo CodeCarbon, e não medidas por sensores. Elas representaram de 9\% a 44\% da energia de treino (mediana de 20\%), com maior peso nos modelos leves, que ocupam menos a GPU; nos modelos robustos, a parcela medida da GPU domina (85\% a 87\% em média).
+    \item \textbf{Hardware antigo.} Os valores absolutos de energia e tempo são específicos da P100; a comparação relativa entre os modelos é o resultado mais transferível.
+    \item \textbf{Conjuntos de dados.} O PlantDoc tem um conjunto de teste pequeno, com 236 imagens, e no FieldPlant foram mantidas apenas as classes com pelo menos 30 imagens.
+    \item \textbf{Uma configuração de WiSARD.} A WiSARD foi avaliada em uma única configuração, aplicada diretamente aos pixels.
+\end{enumerate}

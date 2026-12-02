@@ -1,0 +1,27 @@
+% !TEX root = ../template.tex
+
+\section{Trabalhos Relacionados}
+\label{sec:relacionados}
+
+% ATENÇÃO: o parágrafo abaixo descreve a busca de forma genérica. Ajuste as
+% bases, os termos e o período ao que você realmente usou; o modelo do IC exige
+% que essa descrição seja fiel.
+A busca por trabalhos relacionados foi feita nas bases IEEE Xplore, ScienceDirect e Google Scholar, com publicações de 2015 a 2025. Foram usadas combinações dos termos \textit{plant disease classification}, \textit{leaf disease}, \textit{deep learning}, \textit{lightweight CNN}, \textit{MobileNet}, \textit{Green AI}, \textit{energy consumption}, \textit{weightless neural network} e \textit{WiSARD}. Foram selecionados trabalhos que tratam de pelo menos um dos três eixos deste estudo:
+
+\begin{itemize}
+    \item a classificação de doenças de plantas com CNNs;
+    \item o uso de modelos leves ou a avaliação do custo computacional;
+    \item as redes neurais sem peso.
+\end{itemize}
+
+\citeonline{mohanty2016} foram dos primeiros a aplicar CNNs ao diagnóstico de doenças de plantas em larga escala. Eles treinaram a AlexNet e a GoogLeNet na versão completa do PlantVillage, com 38 classes, e alcançaram 99,35\% de acurácia com transferência de aprendizado. O trabalho mostrou a viabilidade da abordagem e popularizou o conjunto de dados. Os próprios autores, porém, observaram que a acurácia caía para cerca de 31\% quando o modelo era testado em imagens obtidas fora das condições controladas do laboratório. Essa limitação motiva a avaliação em imagens \textit{in loco} feita no presente trabalho. O estudo também não considera o custo computacional dos modelos.
+
+\citeonline{singh2020} propuseram o PlantDoc justamente para enfrentar essa limitação. É um conjunto com cerca de 2.600 imagens \textit{in loco}, em 27 classes de 13 espécies, coletadas na internet e anotadas manualmente, e é um dos conjuntos usados neste trabalho. Os autores mostraram que modelos treinados apenas com imagens de laboratório têm desempenho baixo em fotos reais, e que o treino com o PlantDoc melhora a acurácia de classificação em até 31\%. A principal contribuição é o conjunto de dados. A comparação de modelos se limita à qualidade, sem considerar o custo, e a acurácia obtida em campo, bem abaixo da obtida em laboratório, evidencia a dificuldade do problema.
+
+\citeonline{too2019} compararam o ajuste fino de várias arquiteturas no PlantVillage: VGG16, Inception V4, ResNet com 50, 101 e 152 camadas, e DenseNet-121. A DenseNet-121 obteve a maior acurácia (99,75\%) com um número de parâmetros bem menor que o das demais. O trabalho mostrou que uma arquitetura mais compacta pode superar redes maiores, ponto central também nesta pesquisa. A comparação, no entanto, usa apenas imagens de laboratório, em que todos os modelos se aproximam de 100\% de acurácia, e não mede o consumo de energia.
+
+\citeonline{kamal2019} avaliaram arquiteturas baseadas em convoluções separáveis em profundidade, derivadas da MobileNet, para a classificação de doenças de plantas. Elas obtiveram acurácia próxima à de redes convencionais com uma fração dos parâmetros e das operações. O trabalho reforça o potencial das CNNs leves para dispositivos móveis no campo, mas também foi avaliado apenas no PlantVillage. Além disso, a eficiência foi estimada pelo número de parâmetros e de operações, sem medir a latência em hardware de baixo custo nem o consumo de energia.
+
+\citeonline{delello2020} aplicaram a WiSARD ao monitoramento não intrusivo de cargas elétricas, isto é, à estimativa do consumo de cada aparelho de uma residência a partir de uma única medição. Por operar apenas com somas e comparações, a WiSARD foi considerada viável para execução em medidores inteligentes de baixo custo, com bons resultados no conjunto brasileiro BRAD. O trabalho evidencia a vocação das redes sem peso para hardware simples, alinhada à \textit{Green AI}. Os sinais tratados, porém, são séries elétricas, muito mais simples que imagens, e não há comparação com CNNs.
+
+Em conjunto, esses trabalhos mostram que as CNNs são eficazes no diagnóstico de doenças de plantas, que imagens \textit{in loco} são bem mais difíceis que as de laboratório, que arquiteturas compactas podem competir com redes maiores e que as redes sem peso são uma alternativa de baixo custo. Nenhum deles, porém, compara sob o mesmo protocolo CNNs robustas, CNNs leves e uma rede sem peso em imagens \textit{in loco} de doenças de plantas, \textbf{medindo a energia} de treino e de inferência e a latência em CPU. O presente trabalho busca preencher essa lacuna.

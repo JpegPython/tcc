@@ -1,0 +1,176 @@
+% !TEX root = ../template.tex
+
+\section{Metodologia}
+\label{sec:metodologia}
+
+A metodologia deste trabalho busca comparar, sob um mesmo protocolo, a qualidade e o custo computacional de modelos de alto custo (Red AI), de baixo custo (Green AI) e de uma rede neural sem peso (WiSARD), na classificação de doenças em folhas de plantas. O processo foi dividido em quatro etapas:
+\begin{enumerate}
+    \item seleção e organização de quatro datasets públicos, um de laboratório e três \textit{in loco};
+    \item tratamento de dados, com a divisão em treino, validação e teste, além do pré-processamento específico de cada família de modelos;
+    \item treinamento dos modelos de classificação: sete CNNs pré-treinadas e a WiSARD, cada um repetido com três \textit{seeds} aleatórias;
+    \item avaliação dos modelos por métricas de qualidade e de custo, e análise da relação de dominância entre os modelos por meio da fronteira de Pareto.
+\end{enumerate}
+
+\subsection{Conjuntos de Dados}
+\label{sec:datasets}
+
+Foram usados quatro conjuntos de dados públicos de imagens de folhas saudáveis e doentes, escolhidos para cobrir dois cenários: o \textbf{de laboratório}, com fotos padronizadas, e o \textbf{\textit{in loco}}, com fotos tiradas em condições reais de cultivo, que é o cenário de interesse para o produtor rural. A Tabela~\ref{tab:datasets} resume os conjuntos, e a Figura~\ref{fig:datasets} mostra exemplos de imagens de cada um.
+
+\textbf{PlantVillage} \cite{hughes2015}. É o conjunto de referência mais usado na área. Suas fotos foram tiradas em laboratório: uma folha destacada da planta sobre fundo uniforme, com iluminação controlada. Foi usado o subconjunto com 15 classes de pimentão, batata e tomate, sendo 12 de doenças e 3 de folhas saudáveis.
+
+\textbf{PlantDoc} \cite{singh2020}. Reúne imagens obtidas na internet de 13 espécies, em 27 classes, sendo 17 de doenças e 10 de folhas saudáveis. As fotos têm fundos variados, várias folhas por imagem e iluminação e resolução heterogêneas. O conjunto foi criado justamente para avaliar modelos fora do laboratório e tem uma divisão oficial de teste, que foi mantida.
+
+\textbf{FieldPlant} \cite{moupojou2023}. Contém 5.156 fotos tiradas em plantações de mandioca, milho e tomate em Camarões, com cada folha anotada por uma caixa delimitadora (\textit{bounding box}) e uma classe. Como este trabalho trata de classificação, cada folha anotada foi recortada como uma imagem independente (Seção~\ref{sec:tratamento}).
+
+\textbf{Cassava Leaf Disease} \cite{mwebaze2019}. Reúne fotos de folhas de mandioca tiradas por agricultores com celulares em plantações de Uganda, divulgadas em uma competição da plataforma Kaggle. São quatro doenças e folhas saudáveis, com classes desbalanceadas: cerca de 61\% das imagens são de mosaico da mandioca.
+
+\begin{table}[!ht]
+\centering
+\caption{Conjuntos de dados utilizados, após o tratamento descrito na Seção~\ref{sec:tratamento}. Fonte: o autor.}
+\label{tab:datasets}
+\begin{tabular}{| l | l | c | c | c | c | c |}
+\hline
+\textbf{Conjunto} & \textbf{Cenário} & \textbf{Classes} & \textbf{Imagens} & \textbf{Treino} & \textbf{Validação} & \textbf{Teste} \\ \hline
+PlantVillage & Laboratório & 15 & 20.624 & 14.436 & 3.094 & 3.094 \\ \hline
+PlantDoc & \textit{In loco} & 27 & 2.540 & 1.958 & 346 & 236 \\ \hline
+FieldPlant & \textit{In loco} & 17 & 8.443 & 5.911 & 1.251 & 1.281 \\ \hline
+Cassava & \textit{In loco} & 5 & 21.397 & 14.977 & 3.210 & 3.210 \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_exemplos_datasets.jpg}
+  \caption{Exemplos de imagens de cada conjunto de dados, uma linha por conjunto e uma classe por coluna: fotos de laboratório, com uma folha isolada sobre fundo uniforme (PlantVillage), e fotos \textit{in loco}, com fundos, iluminação e enquadramentos variados (PlantDoc, FieldPlant e Cassava). Fonte: elaborado pelo autor a partir de \citeonline{hughes2015}, \citeonline{singh2020}, \citeonline{moupojou2023} e \citeonline{mwebaze2019}.}
+  \label{fig:datasets}
+\end{figure}
+
+\subsection{Tratamento dos Dados}
+\label{sec:tratamento}
+
+\textbf{Organização.} Todos os conjuntos foram convertidos para o mesmo formato, com uma pasta por classe e nomes de classe padronizados (por exemplo, \texttt{tomato\_late\_blight}). Assim, os mesmos programas de treino e avaliação servem a todos os modelos.
+
+\textbf{Recorte das folhas do FieldPlant.} Cada caixa delimitadora foi recortada com uma margem de 5\% em cada lado, para preservar a borda da folha, e recortes com lado menor que 32 pixels foram descartados. Para evitar vazamento de informação, a divisão em treino, validação e teste foi feita \textbf{por foto, e não por recorte}: todas as folhas de uma mesma foto ficam no mesmo conjunto. Dos 8.577 recortes obtidos, em 27 classes, foram mantidas apenas as \textbf{17 classes com pelo menos 30 imagens}; as demais tinham de 1 a 29 exemplos, número insuficiente para treinar e avaliar com confiabilidade.
+
+\textbf{Remoção de duplicatas.} Foi verificado, pelo \textit{hash} MD5 do conteúdo, se havia imagens idênticas em conjuntos diferentes, o que ocorreu no PlantVillage (14 cópias) e no PlantDoc (12 cópias). Uma imagem repetida no treino e no teste infla artificialmente a qualidade medida. Por isso, manteve-se uma única cópia de cada imagem, preferindo a do conjunto de teste, para não alterar o teste oficial do PlantDoc.
+
+\textbf{Divisão em treino, validação e teste.} O PlantVillage e o Cassava, que não têm divisão oficial, foram divididos de forma \textbf{estratificada por classe} em 70\% para treino, 15\% para validação e 15\% para teste. No PlantDoc, o teste oficial foi mantido, e 15\% do treino oficial foram separados para validação. No FieldPlant, foi usada a divisão por foto descrita acima, também na proporção 70/15/15 e estratificada pela classe predominante de cada foto.
+
+A divisão aleatória usa a mesma \textit{seed} do treinamento. Assim, nas três repetições de cada experimento, a partição do PlantVillage e do Cassava, e a validação do PlantDoc, mudam de uma \textit{seed} para outra. Para uma mesma \textit{seed}, porém, a partição é \textbf{idêntica para todos os modelos}: a comparação entre modelos é sempre feita sobre as mesmas imagens, e a variação entre as \textit{seeds} reflete tanto a aleatoriedade do treino quanto a da partição dos dados.
+
+\textbf{Pré-processamento das CNNs.} As imagens foram redimensionadas para $224 \times 224$ pixels, o tamanho usado no pré-treinamento no ImageNet, e normalizadas com a média e o desvio padrão desse conjunto. No treino, foi aplicado aumento de dados (\textit{data augmentation}): recorte aleatório redimensionado, mantendo de 70\% a 100\% da área; espelhamento horizontal e vertical; e pequenas variações de brilho, contraste e saturação ($\pm$20\%). Na validação e no teste, as imagens foram apenas redimensionadas e recortadas no centro, sem nenhum aumento.
+
+\textbf{Pré-processamento da WiSARD.} As imagens foram redimensionadas para $32 \times 32$ pixels, mantendo os três canais RGB, e binarizadas com o termômetro distribuído de 8 bits (Seção~\ref{sec:wnn}). Os limiares de cada canal foram calculados \textbf{apenas com o conjunto de treino}, a partir de uma amostra de até 2 milhões de pixels, e reutilizados na validação e no teste. Cada imagem resulta em $32 \times 32 \times 3 \times 8 = 24.576$ bits de entrada. A resolução reduzida segue a prática da literatura de redes sem peso para imagens \cite{magalhaes2025} e mantém o número de bits e o consumo de memória viáveis.
+
+\subsection{Modelos de Classificação}
+\label{sec:modelos}
+
+\textbf{CNNs.} Foram avaliadas as sete arquiteturas convolucionais apresentadas na Seção~\ref{sec:arquiteturas} (Tabela~\ref{tab:arquiteturas}): três robustas, associadas à \textit{Red AI} (VGG16, ResNet50 e ResNet18), e quatro leves, associadas à \textit{Green AI} (MobileNetV2, MobileNetV3-Large, MobileNetV3-Small e SqueezeNet 1.1). Todas foram carregadas com os pesos pré-treinados no ImageNet, disponíveis na biblioteca torchvision. A última camada de classificação foi substituída por uma nova, com um neurônio por classe do conjunto de dados, e toda a rede foi treinada por ajuste fino (Seção~\ref{sec:transfer}).
+
+Para que a comparação fosse justa, \textbf{todas as CNNs foram treinadas com os mesmos hiperparâmetros}, sem ajuste individual (Tabela~\ref{tab:hiperparametros}). O treinamento usou \textbf{parada antecipada} (\textit{early stopping}): ao final de cada época, o modelo era avaliado na validação, e o treino era interrompido após 5 épocas sem melhora do F1 macro de validação; os pesos da melhor época eram então restaurados para o teste. Além de evitar o sobreajuste, a parada antecipada reduz o custo dos modelos que convergem rapidamente, o que é relevante em uma comparação de custo.
+
+\begin{table}[!ht]
+\centering
+\caption{Hiperparâmetros de treinamento, iguais para todas as CNNs. Fonte: o autor.}
+\label{tab:hiperparametros}
+\begin{tabular}{| l | p{7cm} |}
+\hline
+\textbf{Hiperparâmetro} & \textbf{Valor} \\ \hline
+Otimizador & AdamW \\ \hline
+Taxa de aprendizado inicial & $1 \times 10^{-4}$, com decaimento por cosseno \\ \hline
+Decaimento de pesos (\textit{weight decay}) & $1 \times 10^{-4}$ \\ \hline
+Tamanho do lote (\textit{batch}) & 32 \\ \hline
+Função de perda & Entropia cruzada \\ \hline
+Número máximo de épocas & 20 \\ \hline
+Parada antecipada & 5 épocas sem melhora do F1 macro de validação \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{WiSARD.} Foi usada uma implementação própria da WiSARD em PyTorch, executada na mesma GPU das CNNs, de modo que o hardware e a medição de custo sejam os mesmos para todos os modelos. Para economizar memória, as RAMs foram implementadas de forma esparsa: cada uma armazena apenas os endereços vistos no treino, cada um com um contador de acessos \cite{santiago2020}. Foram usadas tuplas de 16 bits, o que resulta em 1.536 RAMs por discriminador, com o mapeamento pseudoaleatório dos bits de entrada definido pela \textit{seed}. O treino foi feito em uma única passagem sobre o conjunto de treino, e o limiar de \textit{bleaching} foi escolhido no conjunto de validação, pelo maior F1 macro, entre valores fixos (0, 1, 2, 3, 4, 6, 8, 12, \dots) e a variante dinâmica, que aumenta o limiar até desfazer o empate.
+
+\textbf{Repetições.} Cada combinação de modelo e conjunto de dados foi executada \textbf{três vezes}, com as \textit{seeds} 1, 2 e 3, totalizando 4 conjuntos $\times$ 8 modelos $\times$ 3 \textit{seeds} $=$ \textbf{96 execuções}. Os resultados são apresentados como a média das três execuções, com a variabilidade indicada pelo desvio padrão.
+
+\subsection{Métricas de Qualidade}
+\label{sec:metricas-qualidade}
+
+As métricas de qualidade foram calculadas no conjunto de teste, que não participa de nenhuma decisão de treino. Para cada classe $c$, consideram-se os \textbf{verdadeiros positivos} ($VP_c$), imagens da classe $c$ classificadas como $c$; os \textbf{falsos positivos} ($FP_c$), imagens de outras classes classificadas como $c$; e os \textbf{falsos negativos} ($FN_c$), imagens da classe $c$ classificadas como outra classe. A partir delas, definem-se:
+
+\begin{equation}
+\text{Acurácia} = \frac{\text{número de imagens classificadas corretamente}}{\text{número total de imagens}}
+\label{eq:acuracia}
+\end{equation}
+
+\begin{equation}
+\text{Precisão}_c = \frac{VP_c}{VP_c + FP_c}
+\qquad
+\text{Revocação}_c = \frac{VP_c}{VP_c + FN_c}
+\label{eq:precisao-revocacao}
+\end{equation}
+
+\begin{equation}
+F1_c = 2 \times \frac{\text{Precisão}_c \times \text{Revocação}_c}{\text{Precisão}_c + \text{Revocação}_c}
+\qquad
+F1_{\text{macro}} = \frac{1}{K} \sum_{c=1}^{K} F1_c
+\label{eq:f1}
+\end{equation}
+
+\noindent onde $K$ é o número de classes. A precisão indica, das imagens que o modelo atribuiu à classe $c$, quantas eram de fato dessa classe; a revocação (\textit{recall}) indica, das imagens da classe $c$, quantas o modelo encontrou; e o F1 é a média harmônica entre as duas, que só é alta quando ambas são altas.
+
+O \textbf{F1 macro é a métrica principal de qualidade} deste trabalho. Os conjuntos \textit{in loco} são desbalanceados, e o F1 macro dá o mesmo peso a todas as classes: um modelo que acerta apenas as classes mais frequentes é penalizado, ainda que tenha acurácia alta. Esse é justamente o tipo de erro mais prejudicial ao produtor, pois uma doença rara deixaria de ser reconhecida. A acurácia também é relatada, por ser a métrica mais usada na literatura.
+
+\subsection{Métricas de Custo}
+\label{sec:metricas-custo}
+
+O custo foi avaliado sob as duas perspectivas apresentadas na Seção~\ref{sec:redgreen}: o \textbf{custo de treinamento}, pago por quem desenvolve o modelo, e o \textbf{custo de inferência}, pago a cada uso. A Tabela~\ref{tab:metricas-custo} resume as métricas, detalhadas a seguir.
+
+\begin{table}[!ht]
+\centering
+\caption{Métricas de custo utilizadas. Fonte: o autor.}
+\label{tab:metricas-custo}
+\begin{tabular}{| l | c | >{\raggedright\arraybackslash}p{7.2cm} |}
+\hline
+\textbf{Métrica} & \textbf{Unidade} & \textbf{O que representa} \\ \hline
+Energia de treino líquida & kWh & Energia gasta pelo treinamento, descontado o consumo ocioso da máquina (métrica principal de custo) \\ \hline
+Energia de treino bruta & kWh & Energia total consumida durante o treinamento \\ \hline
+Emissões de treino & g CO\textsubscript{2}eq & Emissões associadas à energia bruta de treino \\ \hline
+Tempo de treino & s & Duração do treinamento, incluindo a validação a cada época \\ \hline
+Energia por imagem & J & Energia para classificar uma imagem na GPU \\ \hline
+Latência em GPU & ms & Tempo para classificar uma imagem na GPU \\ \hline
+Latência em CPU & ms & Tempo para classificar uma imagem em um núcleo de CPU, aproximando o uso em um dispositivo sem GPU \\ \hline
+Tamanho do modelo & MB & Espaço ocupado pelo arquivo do modelo treinado \\ \hline
+Parâmetros e MACs & -- & Tamanho e custo teórico do modelo, independentes do hardware \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{Energia e emissões.} A energia de cada fase, treinamento e teste, foi medida em quilowatts-hora (kWh) pela soma de três componentes. A energia da \textbf{GPU} foi obtida pela leitura da potência instantânea na interface NVML \cite{nvidia2024} a cada 0,5 segundo, integrada no tempo pela regra do trapézio. Esse procedimento foi necessário porque, na GPU utilizada, o contador de energia acumulada da NVML não está disponível, e a biblioteca CodeCarbon registra consumo zero para a GPU (Seção~\ref{sec:ambiente}). As parcelas da \textbf{CPU} e da \textbf{memória RAM} foram estimadas pelo CodeCarbon \cite{courty2024}, no modo de rastreamento por processo. As \textbf{emissões} de CO\textsubscript{2} equivalente correspondem à energia total multiplicada pela intensidade de carbono da matriz elétrica brasileira fornecida pelo CodeCarbon, de aproximadamente 98~g~CO\textsubscript{2}eq/kWh.
+
+\textbf{Energia líquida.} Antes de cada execução, a potência da máquina sem carga foi medida por 30 segundos. A energia líquida desconta da energia total o consumo ocioso no mesmo intervalo (Equação~\ref{eq:energia-liquida}) e isola, assim, o custo atribuível ao modelo, e não à máquina ligada. Por isso, ela é a \textbf{métrica principal de custo de treinamento}. A energia bruta também é registrada, por representar o custo real pago na conta de energia.
+
+A medição do consumo ocioso serviu ainda como \textbf{controle de qualidade}. Uma GPU P100 sem carga consome entre 31 e 45~W; um valor ocioso muito acima disso indica que outro processo estava usando a GPU ao mesmo tempo, o que tornaria a medição de energia inválida. Execuções nessa situação foram descartadas.
+
+\textbf{Custo de inferência.} Foram medidas quatro grandezas:
+
+\begin{itemize}
+    \item \textbf{Energia por imagem:} o conjunto de teste inteiro foi classificado repetidamente por pelo menos 30 segundos, para que houvesse leituras de potência suficientes, e a energia foi normalizada por passada e por imagem.
+    \item \textbf{Latência em GPU:} tempo médio para classificar uma imagem por vez (lote de tamanho 1), calculado sobre 100 execuções, após 10 execuções de aquecimento descartadas.
+    \item \textbf{Latência em CPU:} o mesmo procedimento, com o modelo copiado para a CPU e restrito a \textbf{um único núcleo}, com 3 execuções de aquecimento e 20 cronometradas. Essa medida aproxima o uso em um dispositivo sem GPU, como um celular ou um computador simples, que é o cenário do produtor rural. Nas CNNs, o tempo cronometrado corresponde à passagem da imagem pela rede; na WiSARD, inclui também a binarização.
+    \item \textbf{Tamanho do modelo:} tamanho do arquivo com os parâmetros do modelo treinado; na WiSARD, tamanho das RAMs armazenadas.
+\end{itemize}
+
+\textbf{Medidas intrínsecas.} Também foram registrados o número de \textbf{parâmetros} de cada CNN e o número de \textbf{MACs} (multiplicações-acumulações) por imagem, obtido com a biblioteca thop. Essas medidas independem do hardware e ajudam a explicar as diferenças de custo entre os modelos. Na WiSARD, que não tem pesos, registra-se o número de posições de memória ocupadas, e os MACs não se aplicam.
+
+\subsection{Critério de Escolha do Sweet Spot}
+\label{sec:sweetspot}
+
+Para cada conjunto de dados, os modelos foram comparados no plano qualidade $\times$ custo, com o F1 macro no teste no eixo vertical e a energia de treino líquida no eixo horizontal, ambos pela média das três \textit{seeds}. Nesse plano, foram identificados os modelos \textbf{dominados}, para os quais existe outro modelo com F1 macro maior ou igual e custo menor ou igual, e a \textbf{fronteira de Pareto}, formada pelos modelos não dominados (Seção~\ref{sec:pareto}).
+
+A fronteira indica as escolhas razoáveis, mas não escolhe uma delas. Para isso, foi definido o critério do \textit{sweet spot}:
+
+\begin{enumerate}
+    \item identifica-se o maior F1 macro obtido no conjunto de dados;
+    \item selecionam-se os modelos com F1 macro de até \textbf{2 pontos percentuais} abaixo desse valor;
+    \item entre eles, escolhe-se o de \textbf{menor energia de treino líquida}.
+\end{enumerate}
+
+A tolerância de 2 pontos representa a perda de qualidade considerada aceitável em troca de economia. Como esse valor depende da aplicação, a análise também foi repetida com uma tolerância de \textbf{5 pontos}, para verificar a sensibilidade da escolha. Além disso, o mesmo critério foi aplicado substituindo a energia de treino pela latência em CPU e pela energia de inferência por imagem, o que permite identificar também o modelo mais adequado ao uso em campo, em que o custo relevante é o de inferência.
+

@@ -1,0 +1,37 @@
+{
+  // LaTeX Workshop: compila o TCC com pdflatex -> bibtex -> pdflatex x2
+  // (a receita padrão usa latexmk, que no Windows exige Perl instalado)
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "pdflatex ➞ bibtex ➞ pdflatex × 2",
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "pdflatex",
+      "command": "pdflatex",
+      "args": ["-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"]
+    },
+    {
+      "name": "bibtex",
+      "command": "bibtex",
+      "args": ["%DOCFILE%"]
+    }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.latex.autoClean.run": "never",
+  // Sem janela de sugestões enquanto escreve o texto (só nos arquivos LaTeX).
+  // Para ver as sugestões quando quiser: Ctrl+Espaço.
+  "[latex]": {
+    "editor.quickSuggestions": { "other": "off", "comments": "off", "strings": "off" },
+    "editor.suggestOnTriggerCharacters": false,
+    "editor.wordBasedSuggestions": "off",
+    "editor.acceptSuggestionOnEnter": "off",
+    "editor.wordWrap": "on"
+  },
+  "files.eol": "\n",
+  "files.encoding": "utf8"
+}

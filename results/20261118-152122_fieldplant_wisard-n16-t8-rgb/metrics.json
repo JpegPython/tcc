@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.5230414746543779,
+    "precision_macro": 0.1286325362579408,
+    "recall_macro": 0.09415767419592153,
+    "f1_macro": 0.0775095300852584,
+    "precision_weighted": 0.4456272618923339,
+    "recall_weighted": 0.5230414746543779,
+    "f1_weighted": 0.4203959482159829
+  },
+  "bleaching": 0,
+  "best_val_f1_macro": 0.08548169267568016,
+  "input_bits": 24576,
+  "num_rams": 1536,
+  "stored_entries": 6457145,
+  "model_size_mb": 74.09988784790039,
+  "latency_ms_bs1": 4.401235949480906,
+  "cpu_latency_ms": 6.40282275271602,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 8.174151948799084,
+  "idle": {
+    "duration_s": 30.00234762497712,
+    "power_w": 53.050970921570794,
+    "gpu_power_w": 41.91823910758315,
+    "cpu_power_w": 1.161878737418004,
+    "ram_power_w": 9.970853076569636
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 58.84761936904397,
+    "energy_kwh": 0.0011727247527034148,
+    "cpu_energy_kwh": 0.00032831570343790453,
+    "gpu_energy_kwh": 0.0006810092204515921,
+    "ram_energy_kwh": 0.00016339982881391835,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 41.72852991452984,
+    "gpu_power_max_w": 47.37,
+    "gpu_power_samples": 117,
+    "emissions_kg": 0.00011533513397887544,
+    "net_energy_kwh": 0.00030552382382818756,
+    "net_gpu_energy_kwh": 0.0
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 31.92823751200922,
+    "energy_kwh": 0.0006387362609575934,
+    "cpu_energy_kwh": 0.00017369716303939286,
+    "gpu_energy_kwh": 0.00037729027630780965,
+    "ram_energy_kwh": 8.774882161039083e-05,
+    "carbon_intensity_kg_per_kwh": 0.09834800000000002,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.84346031746029,
+    "gpu_power_max_w": 81.714,
+    "gpu_power_samples": 63,
+    "emissions_kg": 6.281843379265741e-05,
+    "passes": 3,
+    "net_energy_kwh": 0.0001682295943390915,
+    "net_gpu_energy_kwh": 5.519305665557426e-06
+  }
+}

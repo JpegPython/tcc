@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.11864406779661017,
+    "precision_macro": 0.10105297279210322,
+    "recall_macro": 0.11707818930041153,
+    "f1_macro": 0.08015929543707322,
+    "precision_weighted": 0.10851963683577537,
+    "recall_weighted": 0.11864406779661017,
+    "f1_weighted": 0.08138251226174956
+  },
+  "bleaching": 0,
+  "best_val_f1_macro": 0.08721590165477304,
+  "input_bits": 24576,
+  "num_rams": 1536,
+  "stored_entries": 2642672,
+  "model_size_mb": 30.446754455566406,
+  "latency_ms_bs1": 4.574313580524176,
+  "cpu_latency_ms": 6.375704548554495,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 4.526513545432502,
+  "idle": {
+    "duration_s": 30.00217450398486,
+    "power_w": 52.781276780569435,
+    "gpu_power_w": 41.806802851119606,
+    "cpu_power_w": 1.0068442548203886,
+    "ram_power_w": 9.967629674629444
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 7.597847279976122,
+    "energy_kwh": 0.00014784132806753983,
+    "cpu_energy_kwh": 3.8943003332917495e-05,
+    "gpu_energy_kwh": 8.778961874278205e-05,
+    "ram_energy_kwh": 2.11087059918403e-05,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 41.666,
+    "gpu_power_max_w": 42.93,
+    "gpu_power_samples": 16,
+    "emissions_kg": 1.4539898932786408e-05,
+    "net_energy_kwh": 3.644575022839641e-05,
+    "net_gpu_energy_kwh": 0.0
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 30.979458704940043,
+    "energy_kwh": 0.0005950204622263428,
+    "cpu_energy_kwh": 0.00014667191319923828,
+    "gpu_energy_kwh": 0.00036301737388548603,
+    "ram_energy_kwh": 8.53311751416186e-05,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.490064516129024,
+    "gpu_power_max_w": 62.116,
+    "gpu_power_samples": 62,
+    "emissions_kg": 5.851907241903637e-05,
+    "passes": 29,
+    "net_energy_kwh": 0.00014081618877699245,
+    "net_gpu_energy_kwh": 3.252895409977855e-06
+  }
+}

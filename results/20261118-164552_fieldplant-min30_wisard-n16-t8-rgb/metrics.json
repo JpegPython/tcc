@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.5292740046838408,
+    "precision_macro": 0.2054984889368077,
+    "recall_macro": 0.14885494349694545,
+    "f1_macro": 0.12370204535456049,
+    "precision_weighted": 0.4573734713427959,
+    "recall_weighted": 0.5292740046838408,
+    "f1_weighted": 0.4294984184256152
+  },
+  "bleaching": 0,
+  "best_val_f1_macro": 0.13787187163214099,
+  "input_bits": 24576,
+  "num_rams": 1536,
+  "stored_entries": 6310746,
+  "model_size_mb": 72.4188346862793,
+  "latency_ms_bs1": 3.449084999738261,
+  "cpu_latency_ms": 5.890409898711368,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 8.921132986733097,
+  "idle": {
+    "duration_s": 30.001996623002924,
+    "power_w": 54.40566770674075,
+    "gpu_power_w": 41.95192526751096,
+    "cpu_power_w": 2.48326136277755,
+    "ram_power_w": 9.97048107645224
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 64.31273445300758,
+    "energy_kwh": 0.0013120921527164267,
+    "cpu_energy_kwh": 0.00037870300327953456,
+    "gpu_energy_kwh": 0.0007548020584752441,
+    "ram_energy_kwh": 0.00017858709096164803,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.36607812499998,
+    "gpu_power_max_w": 88.654,
+    "gpu_power_samples": 128,
+    "emissions_kg": 0.00012904163903535514,
+    "net_energy_kwh": 0.0003401540249491523,
+    "net_gpu_energy_kwh": 5.345661385840975e-06
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 34.28391406801529,
+    "energy_kwh": 0.0007042668760306091,
+    "cpu_energy_kwh": 0.00020595426506301413,
+    "gpu_energy_kwh": 0.0004037497073013988,
+    "ram_energy_kwh": 9.45629036661962e-05,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.572867647058814,
+    "gpu_power_max_w": 62.609,
+    "gpu_power_samples": 68,
+    "emissions_kg": 6.926323872385835e-05,
+    "passes": 3,
+    "net_energy_kwh": 0.00018614486589980505,
+    "net_gpu_energy_kwh": 4.228540396080695e-06
+  }
+}

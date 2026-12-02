@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.531615925058548,
+    "precision_macro": 0.20587899718413705,
+    "recall_macro": 0.14954454136999298,
+    "f1_macro": 0.12421253563212102,
+    "precision_weighted": 0.458824979092422,
+    "recall_weighted": 0.531615925058548,
+    "f1_weighted": 0.43137959764764106
+  },
+  "bleaching": 0,
+  "best_val_f1_macro": 0.13666572850683845,
+  "input_bits": 24576,
+  "num_rams": 1536,
+  "stored_entries": 6320597,
+  "model_size_mb": 72.53157043457031,
+  "latency_ms_bs1": 3.904519269708544,
+  "cpu_latency_ms": 5.502556200372055,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 8.152162043212723,
+  "idle": {
+    "duration_s": 30.0021379890386,
+    "power_w": 53.31251347844607,
+    "gpu_power_w": 41.9640131636686,
+    "cpu_power_w": 1.3766377650798491,
+    "ram_power_w": 9.971862549697626
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 62.177609676960856,
+    "energy_kwh": 0.0012664485813322418,
+    "cpu_energy_kwh": 0.00036903819975257345,
+    "gpu_energy_kwh": 0.000724761664415451,
+    "ram_energy_kwh": 0.0001726487171642172,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 41.9635967741935,
+    "gpu_power_max_w": 41.971,
+    "gpu_power_samples": 124,
+    "emissions_kg": 0.00012455268507686332,
+    "net_energy_kwh": 0.00034565839967653784,
+    "net_gpu_energy_kwh": 0.0
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 31.32875873206649,
+    "energy_kwh": 0.0006454025293361072,
+    "cpu_energy_kwh": 0.00019213657070775008,
+    "gpu_energy_kwh": 0.0003680291935336477,
+    "ram_energy_kwh": 8.523676509470934e-05,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.58530645161289,
+    "gpu_power_max_w": 76.4,
+    "gpu_power_samples": 62,
+    "emissions_kg": 6.347404795514747e-05,
+    "passes": 3,
+    "net_energy_kwh": 0.0001814539537343628,
+    "net_gpu_energy_kwh": 2.840181357582211e-06
+  }
+}

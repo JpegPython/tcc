@@ -1,0 +1,28 @@
+# datasets (grandes, baixados do Kaggle)
+raw/
+data/
+
+# credenciais e dados de acesso
+kaggle.json
+.env
+*.local.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# arquivos gerados na compilação do LaTeX
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.toc
+*.out
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+tcc/template.pdf

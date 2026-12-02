@@ -1,0 +1,6 @@
+true\pred,cassava_bacterial_blight_cbb,cassava_brown_streak_disease_cbsd,cassava_green_mottle_cgm,cassava_mosaic_disease_cmd,healthy
+cassava_bacterial_blight_cbb,5,0,0,158,0
+cassava_brown_streak_disease_cbsd,16,0,0,312,0
+cassava_green_mottle_cgm,9,0,0,349,0
+cassava_mosaic_disease_cmd,34,0,0,1940,0
+healthy,14,0,0,373,0

@@ -1,0 +1,62 @@
+{
+  "test": {
+    "accuracy": 0.9964447317388494,
+    "precision_macro": 0.9966845836866863,
+    "recall_macro": 0.9967695373109752,
+    "f1_macro": 0.9967038551776195,
+    "precision_weighted": 0.9964871055632709,
+    "recall_weighted": 0.9964447317388494,
+    "f1_weighted": 0.996441540030342
+  },
+  "best_epoch": 18,
+  "epochs_run": 20,
+  "best_val_f1_macro": 0.9978436116257922,
+  "params_total": 23538767,
+  "params_trainable": 23538767,
+  "macs": 4131725312.0,
+  "model_size_mb": 90.07889366149902,
+  "latency_ms_bs1": 6.610719689633697,
+  "cpu_latency_ms": 123.28292530146427,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 1.6416029668706789,
+  "idle": {
+    "duration_s": 30.00210875296034,
+    "power_w": 61.91250368758671,
+    "gpu_power_w": 49.161203181186885,
+    "cpu_power_w": 2.7809539162708323,
+    "ram_power_w": 9.970346590128994
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 1573.47597443196,
+    "energy_kwh": 0.11065362854552027,
+    "cpu_energy_kwh": 0.0027337237368277125,
+    "gpu_energy_kwh": 0.0993847070707334,
+    "ram_energy_kwh": 0.00853519773795916,
+    "carbon_intensity_kg_per_kwh": 0.09834800000000002,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 227.4708249760466,
+    "gpu_power_max_w": 266.721,
+    "gpu_power_samples": 3131,
+    "emissions_kg": 0.01088256306019483,
+    "net_energy_kwh": 0.08359311824847922,
+    "net_gpu_energy_kwh": 0.07789749260413184
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 30.47471747698728,
+    "energy_kwh": 0.002012002141343585,
+    "cpu_energy_kwh": 6.298561533602751e-05,
+    "gpu_energy_kwh": 0.001784874759973258,
+    "ram_energy_kwh": 0.00016414176603429952,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 210.52363934426228,
+    "gpu_power_max_w": 253.851,
+    "gpu_power_samples": 61,
+    "emissions_kg": 0.0001978763865968589,
+    "passes": 6,
+    "net_energy_kwh": 0.0014879004585179913,
+    "net_gpu_energy_kwh": 0.0013687153772578584
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "test": {
+    "accuracy": 0.5199692780337941,
+    "precision_macro": 0.12852922620885282,
+    "recall_macro": 0.09362670537399224,
+    "f1_macro": 0.0771555130539462,
+    "precision_weighted": 0.4451556832323067,
+    "recall_weighted": 0.5199692780337941,
+    "f1_weighted": 0.4184091062838636
+  },
+  "bleaching": 0,
+  "best_val_f1_macro": 0.08657964865999462,
+  "input_bits": 24576,
+  "num_rams": 1536,
+  "stored_entries": 6453654,
+  "model_size_mb": 74.0599365234375,
+  "latency_ms_bs1": 4.416728020878509,
+  "cpu_latency_ms": 6.721068604383618,
+  "cpu_threads": 1,
+  "test_time_per_image_ms": 8.074798239385485,
+  "idle": {
+    "duration_s": 30.002812649006955,
+    "power_w": 57.52361260480808,
+    "gpu_power_w": 46.370183362074755,
+    "cpu_power_w": 1.1870206020707188,
+    "ram_power_w": 9.96640864066261
+  },
+  "train": {
+    "phase": "train",
+    "duration_s": 59.07127994403709,
+    "energy_kwh": 0.0011883447283063558,
+    "cpu_energy_kwh": 0.0003289683175405776,
+    "gpu_energy_kwh": 0.0006953864389878106,
+    "ram_energy_kwh": 0.0001639899717779675,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 42.464051282051194,
+    "gpu_power_max_w": 88.595,
+    "gpu_power_samples": 117,
+    "emissions_kg": 0.00011687132733947348,
+    "net_energy_kwh": 0.0002444576662033118,
+    "net_gpu_energy_kwh": 0.0
+  },
+  "inference": {
+    "phase": "test",
+    "duration_s": 31.540161923039705,
+    "energy_kwh": 0.0006380037805051951,
+    "cpu_energy_kwh": 0.00017494463088466378,
+    "gpu_energy_kwh": 0.0003766427628208645,
+    "ram_energy_kwh": 8.641638679966694e-05,
+    "carbon_intensity_kg_per_kwh": 0.098348,
+    "gpu_energy_source": "nvml_power_sampling",
+    "gpu_power_mean_w": 43.52750793650791,
+    "gpu_power_max_w": 97.949,
+    "gpu_power_samples": 63,
+    "emissions_kg": 6.274639580512493e-05,
+    "passes": 3,
+    "net_energy_kwh": 0.0001340304316291244,
+    "net_gpu_energy_kwh": 0.0
+  }
+}

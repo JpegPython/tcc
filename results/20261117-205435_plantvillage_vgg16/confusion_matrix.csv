@@ -1,0 +1,16 @@
+true\pred,pepper_bell_bacterial_spot,pepper_bell_healthy,potato_early_blight,potato_healthy,potato_late_blight,tomato_bacterial_spot,tomato_early_blight,tomato_healthy,tomato_late_blight,tomato_leaf_mold,tomato_septoria_leaf_spot,tomato_spider_mites_two_spotted_spider_mite,tomato_target_spot,tomato_tomato_mosaic_virus,tomato_tomato_yellowleaf_curl_virus
+pepper_bell_bacterial_spot,135,12,2,0,0,0,0,0,0,0,0,0,0,0,0
+pepper_bell_healthy,0,222,0,0,0,0,0,0,0,0,0,0,0,0,0
+potato_early_blight,0,0,150,0,0,0,0,0,0,0,0,0,0,0,0
+potato_healthy,0,1,0,22,0,0,0,0,0,0,0,0,0,0,0
+potato_late_blight,2,3,23,6,104,0,0,1,10,0,0,0,1,0,0
+tomato_bacterial_spot,1,0,1,0,0,306,0,0,1,0,0,1,2,0,7
+tomato_early_blight,4,1,34,0,0,10,57,1,15,0,2,0,25,0,1
+tomato_healthy,0,0,0,0,0,0,0,236,2,0,0,0,0,0,0
+tomato_late_blight,0,0,3,0,0,1,2,9,257,4,0,3,3,0,3
+tomato_leaf_mold,0,0,0,0,0,0,0,1,0,139,0,3,0,0,0
+tomato_septoria_leaf_spot,6,0,24,0,0,14,1,12,2,2,186,1,18,0,0
+tomato_spider_mites_two_spotted_spider_mite,0,0,0,0,0,0,0,25,0,0,0,183,43,0,0
+tomato_target_spot,0,0,0,0,0,1,0,17,0,0,1,0,192,0,0
+tomato_tomato_mosaic_virus,0,0,0,0,0,0,0,5,0,0,0,0,0,51,0
+tomato_tomato_yellowleaf_curl_virus,0,0,0,0,0,1,0,0,1,0,0,0,0,0,479

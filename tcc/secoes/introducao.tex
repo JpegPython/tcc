@@ -1,0 +1,34 @@
+% !TEX root = ../template.tex
+
+\section{Introdução}
+\label{sec:introducao}
+
+As doenças de plantas estão entre as principais causas de perda na produção agrícola. Estimativas globais apontam perdas de cerca de 10\% a 40\% nas principais culturas alimentares por patógenos e pragas \cite{savary2019}. Quanto mais cedo a doença é diagnosticada, menor o dano. Esse diagnóstico, porém, depende em geral de especialistas, que nem sempre estão disponíveis no campo. No Brasil, a questão é especialmente relevante para a agricultura familiar, que responde por cerca de 77\% dos estabelecimentos agropecuários do país \cite{ibge2019}. A maioria desses produtores não tem acesso regular a assistência técnica nem a infraestrutura computacional
+
+
+Nos últimos anos, as redes neurais convolucionais (CNNs) passaram a ser a principal ferramenta para classificar doenças a partir de imagens de folhas. \citeonline{mohanty2016} obtiveram acurácia acima de 99\% no PlantVillage, um conjunto de fotos tiradas em laboratório, com fundo uniforme. O desempenho, no entanto, cai bastante quando os modelos são aplicados a imagens \textit{in loco}, com fundo complexo, iluminação variável e várias folhas na mesma foto. Esse foi o motivo para a criação de conjuntos de dados como o PlantDoc \cite{singh2020}, o FieldPlant \cite{moupojou2023} e o Cassava Leaf Disease \cite{mwebaze2019}.
+
+Os avanços em qualidade vieram acompanhados de um custo computacional crescente. Modelos maiores exigem GPUs, mais energia e mais tempo de treino. Schwartz \cite{schwartz2020} chama essa tendência de Red AI, em que a qualidade é buscada praticamente a qualquer custo. Em contraposição, propõem a Green AI, que trata a eficiência como critério de avaliação ao lado da qualidade, e defendem que os trabalhos relatem o custo computacional de seus modelos. Para o pequeno e médio produtor rural, esse custo é uma barreira concreta: o modelo precisa rodar em hardware barato, como um celular ou um computador simples, muitas vezes sem conexão estável com a internet. A mesma restrição vale para universidades e grupos de pesquisa com pouca infraestrutura, que não conseguem treinar modelos de grande porte.
+
+Há duas formas de reduzir esse custo. A primeira são as CNNs leves, como as famílias MobileNet \cite{sandler2018,howard2019} e SqueezeNet \cite{iandola2016}, projetadas para dispositivos móveis. A segunda são as redes neurais sem peso (weightless neural networks), em especial a WiSARD (ALEKSANDER; THOMAS; BOWDEN, 1984). A WiSARD aprende em uma única passada pelos dados e opera apenas com somas e comparações sobre memórias RAM, sem multiplicações de ponto flutuante. \citeonline{delello2020} mostraram que um modelo WiSARD pode ser embarcado em medidores de energia IoT de baixo custo para monitoramento não intrusivo de cargas elétricas. \citeonline{carneiro2019} calcularam a dimensão VC exata da WiSARD e mostraram que a técnica de bleaching evita a saturação das memórias sem prejudicar a capacidade de generalização do modelo. Esses trabalhos, contudo, tratam de sinais elétricos e de propriedades teóricas. Não achamos uma comparação, sob o mesmo protocolo, metodologia e com medição de energia, entre CNNs robustas, CNNs leves e redes sem peso na classificação de imagens de doenças em plantas.
+
+O objetivo geral deste trabalho é comparar modelos de alto custo computacional (Red AI) e de baixo custo (Green AI) na classificação de doenças em folhas de plantas, buscando o ponto de equilíbrio (sweet spot) entre qualidade e custo. Os objetivos específicos são:
+
+\begin{enumerate}
+  \item avaliar, sob o mesmo protocolo, CNNs robustas (VGG16, ResNet50 e ResNet18), CNNs leves (MobileNetV2, MobileNetV3-Large, MobileNetV3-Small e SqueezeNet 1.1) e uma rede neural sem peso (WiSARD), em imagens de laboratório e \textit{in loco};
+  \item medir, para cada modelo, o consumo de energia e as emissões de CO\textsubscript{2} no treino, a energia por imagem na inferência, a latência em GPU e em CPU e o tamanho do modelo;
+  \item identificar, por meio da fronteira de Pareto, os modelos com o melhor equilíbrio entre qualidade e custo em cada conjunto de dados;
+  \item discutir a viabilidade desses modelos em hardware de baixo custo, no cenário do pequeno e médio produtor rural.
+\end{enumerate}
+
+As principais contribuições deste trabalho são apresentadas a seguir:
+
+\begin{itemize}
+  \item uma comparação de qualidade e custo energético entre oito modelos de três famílias (CNNs robustas, CNNs leves e WiSARD), em quatro conjuntos de dados públicos (PlantVillage, PlantDoc, FieldPlant e Cassava), com 96 execuções e três \textit{seeds} aleatórias por configuração;
+  \item um protocolo de medição de energia em GPU que funciona em hardware antigo, sem suporte ao contador de energia usado por ferramentas como o CodeCarbon. Ele inclui a subtração do consumo ocioso para isolar o custo do modelo;
+  \item evidências de que, em imagens \textit{in loco}, CNNs leves alcançam de 95\% a 98\% da qualidade do melhor modelo \textit{Red AI} com uma fração da energia de treino, e são dezenas de vezes mais rápidas em CPU;
+  \item uma avaliação dos limites da WiSARD na classificação de imagens de plantas, em relação às CNNs;
+  \item código aberto e reprodutível para todos os experimentos.
+\end{itemize}
+
+O artigo é organizado da seguinte maneira: a Seção~\ref{sec:referencial} apresenta o referencial teórico sobre visão computacional, redes neurais convolucionais, redes neurais sem peso e \textit{Green AI}; a Seção~\ref{sec:relacionados} discute os trabalhos relacionados; a Seção~\ref{sec:metodologia} descreve a metodologia, incluindo os conjuntos de dados, os modelos e as métricas de qualidade e de custo; a Seção~\ref{sec:resultados} apresenta o ambiente experimental e discute os resultados; e a Seção~\ref{sec:conclusao} traz a conclusão e as perspectivas de trabalhos futuros.

@@ -1,0 +1,12 @@
+# arquivos gerados pela compilação do LaTeX
+*.aux
+*.bbl
+*.blg
+*.lof
+*.lot
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls

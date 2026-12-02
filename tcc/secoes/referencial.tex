@@ -1,0 +1,265 @@
+% !TEX root = ../template.tex
+
+\section{Referencial Teórico}
+\label{sec:referencial}
+
+Esta seção apresenta os fundamentos teóricos do trabalho. Ela cobre a visão computacional e a classificação de imagens, as redes neurais convolucionais e as arquiteturas avaliadas, as redes neurais sem peso e o modelo WiSARD, e os conceitos de Green AI e de medição de custo computacional usados na análise.
+
+\subsection{Visão Computacional e Classificação de Imagens}
+\label{sec:visao}
+
+A Visão Computacional é a área da Inteligência Artificial que estuda técnicas para extrair informação de imagens e vídeos e, a partir dela, tomar decisões ou gerar descrições do conteúdo visual \cite{agrawal2024}. Suas aplicações vão do reconhecimento facial e da condução autônoma ao diagnóstico por imagem e, no contexto deste trabalho, à identificação de doenças em plantas \cite{wu2025}.
+
+Um sistema de visão computacional costuma seguir quatro etapas:
+\begin{enumerate}
+    \item aquisição das imagens;
+    \item pré-processamento, como redimensionamento, normalização e filtragem;
+    \item extração de características, isto é, a obtenção de uma representação numérica do conteúdo relevante;
+    \item reconhecimento ou classificação, a partir dessa representação.
+\end{enumerate}
+
+Uma das tarefas centrais da área é a classificação de imagens: atribuir a cada imagem de entrada um rótulo, ou classe, dentre um conjunto predefinido \cite{lu2007}. Neste trabalho, as classes são combinações de espécie de planta e condição da folha, como "tomate, requeima" ou "milho, saudável".
+
+Durante muito tempo, a extração de características dependeu de técnicas projetadas manualmente: detecção de bordas, limiarização e descritores locais como SIFT, HOG e SURF. Essas abordagens funcionam bem em cenários controlados, mas têm dificuldade de generalizar quando as imagens variam muito em iluminação, fundo, escala e posição do objeto \cite{laad2024}.
+
+Um desafio central é transformar a imagem, que tem alta dimensionalidade, em uma representação compacta e discriminativa. Uma imagem colorida de 224 × 224 pixels já tem mais de 150 mil valores. Reduzir a dimensionalidade, por exemplo diminuindo a resolução, barateia o processamento, mas pode descartar informação necessária para distinguir as classes \cite{sorzano2014}. Esse equilíbrio é especialmente delicado no diagnóstico de doenças, em que a diferença entre duas classes pode estar em lesões pequenas na superfície da folha.
+
+As redes neurais convolucionais (Convolutional Neural Networks, CNNs) mudaram esse quadro ao aprender as características diretamente a partir dos dados \cite{lecun1998} . Desde então, tornaram-se o estado da arte em classificação de imagens \cite{agrawal2024}.
+
+Os classificadores aprendem de forma supervisionada e passam por duas etapas:
+
+\begin{itemize}
+    \item \textbf{Treinamento:} o modelo é ajustado a partir de imagens com rótulos conhecidos.
+    \item \textbf{Inferência:} o modelo treinado atribui rótulos a imagens novas.
+\end{itemize}
+
+Para medir a generalização de forma honesta, os dados são separados em três conjuntos disjuntos:
+
+\begin{itemize}
+    \item \textbf{treino:} usado para ajustar o modelo;
+    \item \textbf{validação:} usado para escolher configurações e decidir quando interromper o treinamento;
+    \item \textbf{teste:} usado apenas uma vez, ao final, para estimar o desempenho em dados nunca vistos.
+\end{itemize}
+
+\subsection{Redes Neurais Convolucionais}
+\label{sec:cnn}
+
+As CNNs são arquiteturas de aprendizado profundo projetadas para dados com estrutura espacial, como imagens. Diferentemente das abordagens com características manuais, elas aprendem a extrair as características durante o próprio treinamento \cite{gu2018}.
+
+A primeira CNN moderna, a LeNet-5, foi proposta para reconhecimento de dígitos manuscritos \cite{lecun1998}. O uso dessas redes se popularizou com a AlexNet \cite{krizhevsky2012}, que venceu a competição de classificação do ImageNet usando uma rede mais profunda, funções de ativação ReLU e treinamento em GPUs. A partir dela surgiram arquiteturas como VGG, ResNet, Inception e, mais recentemente, famílias voltadas à eficiência, como MobileNet e SqueezeNet.
+
+Uma CNN tem duas partes \cite{gu2018}, ilustradas na Figura~\ref{fig:cnn}:
+\begin{itemize}
+    \item \textbf{Extração de características:} camadas de convolução e de agrupamento (pooling) transformam a imagem em mapas de características cada vez mais abstratos.
+    \item \textbf{Classificação:} camadas totalmente conectadas associam essas características a uma classe.
+\end{itemize}
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_cnn_saha.png}
+  \caption{Arquitetura de uma rede neural convolucional, com camadas de
+    convolução e de agrupamento (\textit{max-pooling}) seguidas de camadas
+    totalmente conectadas. Fonte: \citeonline{saha2018}.}
+  \label{fig:cnn}
+\end{figure}
+
+
+\subsubsection{Camadas Convolucionais}
+\label{sec:convolucao}
+
+Na camada convolucional, um filtro (kernel), isto é, uma pequena matriz de pesos aprendidos, percorre a imagem de entrada. Em cada posição, o filtro calcula o produto escalar com a região sob ele, e o conjunto desses valores forma um mapa de características (feature map). Cada filtro aprende a responder a um padrão: nas primeiras camadas, bordas e texturas; nas camadas mais profundas, formas e estruturas mais complexas, como o contorno de uma lesão.
+
+\vspace{.4cm}
+Dois hiperparâmetros controlam essa operação:
+
+\begin{itemize}
+\item \textbf{Passo (stride):} quantos pixels o filtro avança a cada deslocamento. Controla a resolução espacial da saída.
+\item \textbf{Preenchimento (padding):} bordas artificiais adicionadas à entrada, para preservar a informação das extremidades e controlar o tamanho do mapa resultante.
+\end{itemize}
+
+Como o mesmo filtro é aplicado em todas as posições, a convolução compartilha pesos ao longo da imagem. Isso reduz muito o número de parâmetros e faz com que um padrão seja reconhecido onde quer que apareça na imagem. Essa propriedade é importante em fotos \textit{in loco}, em que a lesão pode estar em qualquer ponto da folha.
+
+\subsubsection{Camada de Agrupamento}
+\label{sec:pooling}
+
+A camada de agrupamento (\textit{pooling}) reduz a dimensão espacial dos mapas de características. Uma janela de tamanho $N \times N$ desliza sobre o mapa, e os valores dentro dela são condensados em um único número. As operações mais comuns são:
+
+\begin{itemize}
+    \item \textbf{\textit{max pooling}:} mantém o maior valor da janela;
+    \item \textbf{\textit{average pooling}:} mantém a média dos valores da janela.
+\end{itemize}
+
+O resultado é um mapa menor que preserva as respostas mais relevantes. Isso diminui o custo das camadas seguintes e torna a rede mais tolerante a pequenos deslocamentos na imagem.
+
+\subsubsection{Camada Totalmente Conectada}
+\label{sec:fc}
+
+Ao final da rede, os mapas de características são achatados em um vetor, ou resumidos por um agrupamento global, e passados a uma ou mais camadas totalmente conectadas (\textit{fully connected}). A última delas tem um neurônio por classe, e a função \textit{softmax} transforma suas saídas em probabilidades. Durante o treinamento, todos os pesos da rede são ajustados por retropropagação do gradiente, de modo a minimizar uma função de perda, em geral a entropia cruzada.
+
+\subsubsection{Transferência de Aprendizado}
+\label{sec:transfer}
+
+Treinar uma CNN profunda do zero exige grandes volumes de imagens rotuladas e muito processamento. A transferência de aprendizado (\textit{transfer learning}) contorna essa limitação: a rede começa com pesos já treinados em um conjunto grande e genérico, tipicamente o ImageNet, com cerca de 1,2 milhão de imagens em 1.000 classes \cite{deng2009}, e depois é ajustada para a nova tarefa \cite{pan2010}.
+
+A técnica funciona porque as características aprendidas nas primeiras camadas, como bordas, cores e texturas, são úteis para quase qualquer problema visual \cite{yosinski2014}. Na prática, substitui-se a última camada totalmente conectada por uma nova, com um neurônio por classe da tarefa, e a rede é treinada novamente com uma taxa de aprendizado pequena. Esse novo treinamento pode ser feito de duas formas:
+
+\begin{itemize}
+    \item \textbf{ajuste fino (\textit{fine-tuning}):} todos os pesos da rede são atualizados;
+    \item \textbf{\textit{backbone} congelado:} apenas a nova camada de classificação é treinada.
+\end{itemize}
+
+Neste trabalho, todas as CNNs partem dos pesos do ImageNet e passam por ajuste fino completo. Além de melhorar a qualidade com conjuntos de dados pequenos, como os de doenças de plantas, a transferência de aprendizado reduz o custo do treinamento: a rede converge em poucas épocas, em vez de centenas. Isso a torna, por si só, uma prática alinhada à \textit{Green AI} (Seção~\ref{sec:greenai}).
+
+\subsubsection{Arquiteturas Avaliadas}
+\label{sec:arquiteturas}
+
+As arquiteturas deste trabalho foram escolhidas para representar dois extremos de custo computacional. As CNNs robustas, aqui associadas à \textit{Red AI}, priorizam a qualidade; as CNNs leves, associadas à \textit{Green AI}, foram projetadas para dispositivos com poucos recursos. A Tabela~\ref{tab:arquiteturas} resume o tamanho e o custo de cada uma.
+
+\begin{table}[!ht]
+\centering
+\caption[Arquiteturas convolucionais avaliadas]{Arquiteturas convolucionais avaliadas, com o número de parâmetros, o número de multiplicações-acumulações (MACs) por imagem de $224 \times 224$ pixels e o tamanho do arquivo do modelo. Valores das versões usadas neste trabalho, com a camada de classificação substituída. Fonte: o autor.}
+\label{tab:arquiteturas}
+\begin{tabular}{| l | l | c | C{2.6cm} | C{1.8cm} | C{1.8cm} |}
+\hline
+\textbf{Família} & \textbf{Arquitetura} & \textbf{Ano} & \textbf{Parâmetros (milhões)} & \textbf{MACs (bilhões)} & \textbf{Tamanho (MB)} \\ \hline
+\multirow{3}{*}{\textit{Red AI}} & VGG16 & 2015 & 134,3 & 15,47 & 512,4 \\ \cline{2-6}
+ & ResNet50 & 2016 & 23,5 & 4,13 & 90,1 \\ \cline{2-6}
+ & ResNet18 & 2016 & 11,2 & 1,82 & 42,7 \\ \hline
+\multirow{4}{*}{\textit{Green AI}} & MobileNetV2 & 2018 & 2,2 & 0,33 & 8,8 \\ \cline{2-6}
+ & MobileNetV3-Large & 2019 & 4,2 & 0,23 & 16,3 \\ \cline{2-6}
+ & MobileNetV3-Small & 2019 & 1,5 & 0,06 & 6,0 \\ \cline{2-6}
+ & SqueezeNet 1.1 & 2016 & 0,7 & 0,26 & 2,8 \\ \hline
+\end{tabular}
+\end{table}
+
+\textbf{VGG16.} Proposta por \citeonline{simonyan2015}, a VGG empilha camadas convolucionais com filtros pequenos ($3 \times 3$) para construir uma rede profunda e uniforme. A variante VGG16 tem 16 camadas com pesos e mais de 130 milhões de parâmetros, a maior parte nas camadas totalmente conectadas finais. É uma arquitetura simples e de boa qualidade, mas é a mais cara deste estudo em memória, energia e tempo de inferência.
+
+\textbf{ResNet18 e ResNet50.} As redes residuais \cite{he2016} resolveram a dificuldade de treinar redes muito profundas: à medida que se acrescentam camadas, o gradiente se degrada e a qualidade piora. A solução foram as \textbf{conexões residuais} (\textit{skip connections}), que somam a entrada de um bloco à sua saída. Assim, o bloco aprende apenas a diferença (o resíduo) em relação à identidade. A ResNet18 usa blocos básicos, com duas convoluções $3 \times 3$; a ResNet50 usa blocos de gargalo (\textit{bottleneck}), com convoluções $1 \times 1$, $3 \times 3$ e $1 \times 1$, que permitem uma rede mais profunda com custo controlado.
+
+\textbf{MobileNetV2.} As MobileNets foram projetadas para dispositivos móveis e se baseiam na \textbf{convolução separável em profundidade} (\textit{depthwise separable convolution}) \cite{howard2017}. Ela divide a convolução comum em duas etapas (Figura~\ref{fig:conv-separavel}):
+
+\begin{itemize}
+    \item uma convolução espacial aplicada a cada canal separadamente (\textit{depthwise});
+    \item uma convolução $1 \times 1$ que combina os canais (\textit{pointwise}).
+\end{itemize}
+
+Com filtros $3 \times 3$, isso reduz o número de operações em cerca de 8 a 9 vezes, com pouca perda de qualidade. A MobileNetV2 \cite{sandler2018} acrescenta os \textbf{resíduos invertidos} (\textit{inverted residuals}): blocos que expandem os canais, aplicam a convolução \textit{depthwise} e depois os comprimem de novo em um gargalo linear.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_conv_separavel.png}
+  \caption{Convolução comum (a) e convolução separável em profundidade (b), para uma entrada de $H \times W$ pixels com $M$ canais, $N$ filtros de saída e filtros de tamanho $k \times k$, com o número de multiplicações de cada uma. Fonte: o autor, a partir de \citeonline{howard2017}.}
+  \label{fig:conv-separavel}
+\end{figure}
+
+\textbf{MobileNetV3 (Large e Small).} A MobileNetV3 \cite{howard2019} foi obtida por \textbf{busca automática de arquitetura} (\textit{neural architecture search}) voltada à latência em celulares. Ela incorpora módulos de atenção do tipo \textit{squeeze-and-excitation} e a função de ativação \textit{hard-swish}, mais barata de calcular. São duas variantes: a Large, voltada a maior qualidade, e a Small, voltada a dispositivos mais limitados.
+
+\textbf{SqueezeNet 1.1.} A SqueezeNet \cite{iandola2016} foi projetada para atingir a qualidade da AlexNet com 50 vezes menos parâmetros. Ela usa \textbf{módulos \textit{fire}}, compostos por uma camada de compressão (\textit{squeeze}), com filtros $1 \times 1$ que reduzem o número de canais, seguida de uma camada de expansão (\textit{expand}), que combina filtros $1 \times 1$ e $3 \times 3$. É o menor modelo convolucional deste estudo.
+
+Um ponto importante para a análise é que \textbf{menos parâmetros e operações não significam automaticamente menor latência}. As convoluções \textit{depthwise} das MobileNets fazem poucas operações aritméticas, mas cada uma delas trabalha sobre um único canal e aproveita mal o paralelismo massivo das GPUs. Por isso, o ganho dessas arquiteturas tende a aparecer principalmente em processadores de uso geral (CPUs), como os de celulares e computadores simples, o que é verificado na Seção~\ref{sec:res-inferencia}.
+
+\subsection{Redes Neurais sem Peso}
+\label{sec:wnn}
+
+As redes neurais sem peso (\textit{Weightless Neural Networks}, WNNs) são modelos de aprendizado de máquina baseados em memória. Em vez de neurônios com pesos ajustados por gradiente, elas usam memórias de acesso aleatório (\textit{Random Access Memory}, RAM) como neurônios. Cada RAM armazena diretamente os padrões vistos durante o treinamento, endereçados pelos próprios bits da entrada \cite{aleksander2009,ludermir1994}.
+
+Como os endereços das memórias são binários, essas redes só processam entradas compostas de zeros e uns. A \textbf{binarização} dos dados é, portanto, uma etapa essencial, e influencia diretamente a qualidade do modelo \cite{bacellar2022}. A conversão binária direta é inadequada para valores contínuos: os números 7 (\texttt{0111}) e 8 (\texttt{1000}) são vizinhos, mas não têm nenhum bit em comum. Por isso, a técnica mais usada é a \textbf{codificação termômetro}. Nela, um valor é representado por uma sequência de bits que ``acendem'' em ordem à medida que o valor cresce, e valores próximos compartilham a maior parte dos bits.
+
+Na codificação termômetro com $b$ bits, cada valor $x$ é comparado a $b$ limiares $t_1 < t_2 < \dots < t_b$, e o bit $i$ vale 1 quando $x > t_i$. Os limiares podem ser definidos de duas formas, comparadas na Figura~\ref{fig:termometro}:
+
+\begin{itemize}
+    \item \textbf{Termômetro linear:} os limiares são igualmente espaçados no intervalo dos dados. Para pixels entre 0 e 255 e 8 bits, por exemplo, ficam em aproximadamente 28, 57, 85, \dots, 228.
+    \item \textbf{Termômetro distribuído:} os limiares são definidos pelos quantis da distribuição dos dados de treino, de modo que cada bit seja ativado em aproximadamente a mesma fração das amostras \cite{bacellar2022}.
+\end{itemize}
+
+Em imagens de folhas, os valores de cada canal de cor se concentram em faixas estreitas, com muito verde, por exemplo. Nesses casos, o termômetro distribuído coloca a resolução onde os dados realmente estão, enquanto o linear desperdiçaria bits que valem quase sempre 0 ou quase sempre 1. Este trabalho usa o termômetro distribuído de 8 bits, calculado separadamente para cada canal de cor (R, G e B).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_termometro.png}
+  \caption{Posição dos 8 limiares (linhas verticais) do termômetro linear (a) e do termômetro distribuído (b) sobre o histograma dos valores de um canal de cor (distribuição ilustrativa). No distribuído, os limiares se concentram onde há mais pixels. Fonte: o autor.}
+  \label{fig:termometro}
+\end{figure}
+
+O treinamento das WNNs não usa gradiente nem retropropagação. Cada exemplo é apresentado uma única vez, e as posições de memória correspondentes são marcadas. Isso torna o treinamento muito rápido e viável em processadores simples, sem GPU \cite{ludermir1994}. Essas características colocam as WNNs como candidatas naturais à \textit{Green AI} e a aplicações com restrição de hardware, como internet das coisas e computação de borda \cite{susskind2023}.
+
+O custo de memória, por outro lado, pode ser alto: uma RAM endereçada por $n$ bits tem $2^n$ posições. Esse problema é atenuado armazenando apenas os endereços efetivamente vistos no treino, com tabelas \textit{hash} ou estruturas esparsas, sem prejuízo para a classificação \cite{santiago2020}. Outra limitação é a generalização: como o modelo compara padrões binários posição a posição, entradas muito diferentes das memorizadas, por exemplo com o objeto deslocado na imagem, tendem a ser mal classificadas \cite{ludermir1994}.
+
+\subsection{Modelo WiSARD}
+\label{sec:wisard}
+
+A WiSARD (\textit{Wilkie, Stonham and Aleksander's Recognition Device}) é o modelo de rede neural sem peso mais conhecido. Foi proposta na década de 1980 para reconhecimento de imagens \cite{aleksander1984}, e seu funcionamento é ilustrado na Figura~\ref{fig:wisard}.
+
+\textbf{Estrutura.} A entrada binarizada, com $N$ bits, é dividida em tuplas de $n$ bits. A atribuição dos bits às tuplas é definida por um \textbf{mapeamento pseudoaleatório}, fixado antes do treino e o mesmo para toda a rede. Cada tupla endereça uma RAM. O conjunto de $N/n$ RAMs dedicado a uma classe forma um \textbf{discriminador}, e a rede tem um discriminador por classe \cite{santiago2020}.
+
+\textbf{Treinamento.} Para cada imagem de treino, apenas o discriminador da classe correta é atualizado: cada RAM marca a posição endereçada pela sua tupla. O treinamento exige uma única passagem pelos dados.
+
+\textbf{Classificação.} A imagem de teste é binarizada da mesma forma e apresentada a todos os discriminadores. A pontuação de um discriminador é o número de RAMs cuja posição endereçada foi marcada no treino, e a classe prevista é a do discriminador com maior pontuação.
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=\textwidth]{fig_wisard.png}
+  \caption{Classificação na WiSARD com duas classes, entrada de 16 bits e tuplas de 4 bits. Os bits de cada tupla formam um endereço, consultado na RAM correspondente de todos os discriminadores; em cinza, as RAMs em que o endereço foi visto no treino. A classe escolhida é a de maior soma. Fonte: o autor.}
+  \label{fig:wisard}
+\end{figure}
+
+\textbf{Saturação e \textit{bleaching}.} Com muitos exemplos de treino, as RAMs de todos os discriminadores tendem a ficar com quase todas as posições marcadas. Os discriminadores passam então a ter pontuações parecidas, e surgem empates. O \textit{bleaching} trata esse problema \cite{grieco2010,carvalho2013}: as posições de memória passam a guardar \textbf{contadores} de acesso, em vez de um único bit, e, na classificação, só contam as posições acessadas pelo menos $\beta$ vezes no treino. O limiar $\beta$ é aumentado até que o empate seja desfeito, ou escolhido no conjunto de validação. O \textit{bleaching} não reduz a capacidade de generalização do modelo: \citeonline{carneiro2019} mostraram que a dimensão VC da WiSARD básica, igual a $N(2^n - 1) + 1$ para $N$ RAMs com tuplas de $n$ bits, é a mesma com e sem \textit{bleaching}.
+
+\textbf{Hiperparâmetros.} O tamanho da tupla $n$ controla o equilíbrio entre memorização e generalização. Com tuplas pequenas, cada RAM tem poucas posições, que ficam rapidamente saturadas. Com tuplas grandes, o modelo distingue melhor os padrões, mas cada endereço é visto menos vezes, a rede tende a memorizar o treino e passa a exigir mais memória. O número de bits do termômetro e a resolução da imagem de entrada também afetam diretamente a qualidade e o custo.
+
+Neste trabalho, a WiSARD é aplicada diretamente aos pixels da imagem redimensionada para $32 \times 32$, com termômetro distribuído de 8 bits, tuplas de 16 bits e \textit{bleaching} escolhido na validação. A versão adotada é a WiSARD ``pura'', sem extração prévia de características por CNN, e serve como \textbf{limite inferior de custo} na comparação com as CNNs.
+
+\subsection{Green AI e Custo Computacional}
+\label{sec:greenai}
+
+Esta seção apresenta os conceitos de \textit{Red AI} e \textit{Green AI}, a forma de medir o consumo de energia e as emissões de um modelo, e o critério usado para comparar modelos ao mesmo tempo pela qualidade e pelo custo.
+
+\subsubsection{Red AI e Green AI}
+\label{sec:redgreen}
+
+Os avanços recentes em aprendizado profundo foram acompanhados de um crescimento acelerado do custo computacional. \citeonline{schwartz2020} chamam de \textit{Red AI} a pesquisa que busca melhorar a qualidade dos modelos com, essencialmente, mais dados, modelos maiores e mais processamento, frequentemente sem relatar esse custo. Os autores destacam três consequências:
+
+\begin{itemize}
+    \item o impacto ambiental, pelo consumo de energia e pelas emissões de carbono associadas;
+    \item a exclusão de pesquisadores e instituições sem acesso a grande infraestrutura;
+    \item a dificuldade de reproduzir os resultados.
+\end{itemize}
+
+Em contraposição, os autores propõem a \textit{Green AI}: tratar a eficiência como critério de avaliação ao lado da qualidade e relatar sistematicamente o custo dos experimentos. \citeonline{strubell2019} estimaram que treinar certos modelos de linguagem pode emitir tanto CO\textsubscript{2} quanto vários carros ao longo de sua vida útil, o que chamou a atenção da comunidade para o custo ambiental do aprendizado de máquina. Desde então, foram propostas ferramentas e protocolos para medir e relatar esse custo \cite{lacoste2019,henderson2020}.
+
+O custo de um modelo tem duas componentes, que interessam a públicos diferentes:
+
+\begin{itemize}
+    \item \textbf{Custo de treinamento:} pago uma vez, ou a cada novo treino, por quem desenvolve o modelo. Importa, por exemplo, a laboratórios e universidades com pouca infraestrutura.
+    \item \textbf{Custo de inferência:} pago a cada uso do modelo. Importa a quem o utiliza no dia a dia, como o produtor rural que classifica fotos de folhas no celular. Nesse caso, a latência, o tamanho do modelo e a capacidade de rodar sem GPU são determinantes \cite{xie2019}.
+\end{itemize}
+
+\subsubsection{Medição de Energia e Emissões}
+\label{sec:energia}
+
+A energia consumida por um treinamento é a integral da potência ao longo do tempo, $E = \int P(t)\,dt$. Na prática, ela é estimada pela soma das leituras de potência multiplicadas pelo intervalo entre elas. As emissões de carbono são obtidas multiplicando a energia pela \textbf{intensidade de carbono} da matriz elétrica local, em gramas de CO\textsubscript{2} equivalente por kWh. No Brasil, por causa da grande participação de fontes renováveis, ela é bem menor que a média mundial.
+
+A biblioteca CodeCarbon \cite{courty2024} automatiza essa medição. Ela soma o consumo da GPU, obtido pela interface NVML da NVIDIA, ao da CPU e da memória RAM, e converte o total em emissões de acordo com o país. Em GPUs mais antigas, porém, o contador de energia acumulada da NVML não está disponível. Nesse caso, a energia da GPU pode ser obtida por amostragem periódica da potência instantânea, que também é fornecida pela NVML \cite{nvidia2024}.
+
+Parte da energia medida não se deve ao modelo, e sim à máquina ligada: uma GPU parada ainda consome dezenas de watts. Para isolar o custo atribuível ao treinamento, define-se a \textbf{energia líquida} como a energia total menos o consumo ocioso no mesmo intervalo:
+
+\begin{equation}
+E_{\text{líquida}} = E_{\text{total}} - P_{\text{ociosa}} \times \Delta t
+\label{eq:energia-liquida}
+\end{equation}
+
+\noindent onde $P_{\text{ociosa}}$ é a potência medida com a máquina sem carga e $\Delta t$ é a duração do treinamento.
+
+\subsubsection{Relação entre Qualidade e Custo}
+\label{sec:pareto}
+
+Comparar modelos por qualidade e por custo ao mesmo tempo é um problema de \textbf{otimização multiobjetivo}: deseja-se maximizar a qualidade e minimizar o custo, objetivos em geral conflitantes. Diz-se que um modelo A \textbf{domina} um modelo B quando A tem qualidade maior ou igual e custo menor ou igual a B, com pelo menos uma das desigualdades estrita. Os modelos não dominados por nenhum outro formam a \textbf{fronteira de Pareto}: o conjunto das melhores escolhas possíveis, em que só é possível ganhar qualidade pagando mais custo (Figura~\ref{fig:pareto}).
+
+\begin{figure}[!ht]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig_pareto_exemplo.png}
+  \caption{Dominância, fronteira de Pareto e escolha do \textit{sweet spot} com tolerância de 2 pontos de F1 (dados ilustrativos). Fonte: o autor.}
+  \label{fig:pareto}
+\end{figure}
+
+A fronteira mostra as opções, mas não escolhe uma. Para isso, este trabalho adota o critério do \textit{sweet spot}, detalhado na Seção~\ref{sec:sweetspot}: entre os modelos cuja qualidade está a até uma tolerância do melhor resultado, escolhe-se o de menor custo. Assim, a perda de qualidade aceitável é definida explicitamente, de acordo com a aplicação.

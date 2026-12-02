@@ -1,0 +1,5 @@
+# O projeto roda no Linux da DGX: manter LF em todos os arquivos de texto.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary

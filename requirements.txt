@@ -1,0 +1,11 @@
+# torch e torchvision normalmente já vêm na imagem Docker (ex.: nvcr.io/nvidia/pytorch).
+# Fora do container, instale a versão compatível com seu CUDA: https://pytorch.org/get-started/locally/
+torch>=2.0
+torchvision>=0.15
+codecarbon>=2.3
+scikit-learn>=1.2
+numpy
+pillow
+thop          # opcional: contagem de MACs/FLOPs
+pandas        # análise (src/analyze.py)
+matplotlib    # gráficos (src/analyze.py)

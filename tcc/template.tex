@@ -1,0 +1,223 @@
+\documentclass[article,a4paper,12pt,brazil,sumario=tradicional]{abntex2}
+\usepackage{titlesec}
+
+\setcounter{secnumdepth}{4}
+
+\titleformat{\paragraph}
+{\normalfont\normalsize}{\theparagraph}{1em}{}
+
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{subfig}
+\usepackage[utf8]{inputenc}
+\usepackage{indentfirst}
+\usepackage{hyperref}
+\usepackage[hyphenbreaks]{breakurl}
+\usepackage[alf,abnt-etal-text=it]{abntex2cite}
+\usepackage[brazil]{babel}
+\usepackage[space]{grffile}
+\graphicspath{ {./images/} }
+\setlength{\parindent}{3em}
+
+\newcolumntype{C}[1]{>{\centering\arraybackslash\hspace{0pt}}p{#1}}
+
+\setlrmarginsandblock{3cm}{3cm}{*}
+\setulmarginsandblock{3cm}{2cm}{*}
+\checkandfixthelayout
+
+% Não esticar os espaços verticais para encher a página até o fim
+% (sem isso, listas e parágrafos ficam com buracos enormes entre si).
+\raggedbottom
+% Folga extra entre palavras para evitar linhas que passam da margem.
+\setlength{\emergencystretch}{2em}
+
+\titleformat{\section}{\normalfont\normalsize\bfseries}{\thesection.}{1em}{\MakeUppercase}
+\titleformat{\subsection}{\normalfont\normalsize}{\thesubsection.}{1em}{\MakeUppercase}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection.}{1em}{}
+
+\renewenvironment{quotation}
+  {\small\list{}{\rightmargin=0cm \leftmargin=2cm}%
+   \item\relax}
+  {\endlist}
+  
+\hypersetup{%
+    pdfborder = {0 0 0}
+}
+
+% \title{ {\Large Título em português\footnote{Trabalho de conclusão de curso apresentado ao curso de Bacharelado em Ciência da Computação da Universidade Federal Fluminense como requisito parcial para conclusão do curso.}\\\\
+% \vspace{.2} 
+% \textit{Título em inglês}\\}}
+
+% \date{ }
+\renewcommand{\imprimircapa}{%
+\begin{capa}%
+ \center
+  \ABNTEXchapterfont\large\imprimirinstituicao
+   \vfill
+    \ABNTEXchapterfont\large\imprimirautor
+    \vfill
+    \begin{center}
+    \ABNTEXchapterfont\bfseries\LARGE\imprimirtitulo
+    \vfill
+    \end{center}
+    
+    \large\imprimirlocal
+    
+    \large\imprimirdata
+\end{capa}
+}
+\makeatletter
+\renewcommand{\folhaderostocontent}{
+    \begin{center}
+      {\abntex@ifnotempty{\imprimirinstituicao}{\imprimirinstituicao
+        \vspace*{\fill}}}
+        
+        {\imprimirautor}
+        \vspace*{\fill}\vspace*{\fill}
+        \begin{center}
+            \imprimirtitulo
+        \end{center}
+        \vspace*{\fill}
+        \abntex@ifnotempty{\imprimirpreambulo}{%
+            \hspace{.45\textwidth}
+            \begin{minipage}{.5\textwidth}
+                \SingleSpacing
+                \imprimirpreambulo
+            \end{minipage}%
+            \vspace*{\fill}
+        }%  
+        %{\abntex@ifnotempty{\imprimirinstituicao}{\imprimirinstituicao
+        %\vspace*{\fill}}}
+        
+        \vspace*{\fill}
+        {\large\imprimirlocal}
+        \par
+        {\large\imprimirdata}
+        \vspace*{1cm}
+    \end{center}
+}
+\makeatother
+
+\titulo{An Energy-Accuracy Trade-off Analysis for Plant Leaf Disease Classification}
+\autor{João Pedro Mateus Souza}
+\local{Niterói}
+\data{2026}
+\orientador[Orientador ou Orientadora: ]{Prof. Leandro Santiago de Araújo.}
+\instituicao{%
+  UNIVERSIDADE FEDERAL FLUMINENSE
+  \par
+  INSTITUTO DE COMPUTAÇÃO
+  \par
+  DEPARTAMENTO DE CIÊNCIA DA COMPUTAÇÃO}
+\tipotrabalho{Trabalho de Conclusão de Curso}
+% O preambulo deve conter o tipo do trabalho, o objetivo, 
+% o nome da instituição e a área de concentração 
+\preambulo{Trabalho de Conclusão de Curso submetido ao Departamento de Ciência da Computação da Universidade Federal Fluminense como requisito parcial para a obtenção do título de Bacharel em Ciência da Computação.}
+
+\begin{document}
+
+%\imprimircapa
+
+\imprimirfolhaderosto*
+
+%\input{elementos-pretextuais/errata}
+\input{elementos-pretextuais/folha-aprovacao}
+\pagebreak
+\input{elementos-pretextuais/ficha-catalografica}
+
+\pagebreak
+\textual
+\begin{center}
+\Large {Análise do compromisso entre energia e acurácia na classificação de doenças em folhas de plantas\\
+%\footnote{Trabalho de conclusão de curso apresentado ao curso de Bacharelado em Ciência da Computação da Universidade Federal Fluminense como requisito parcial para conclusão do curso.}
+\textit{An Energy-Accuracy Trade-off Analysis for Plant Leaf Disease Classification}}
+\end{center}
+\vspace{.2cm} 
+
+\begin{flushright}
+João Pedro Mateus Souza\footnote{Graduando do Curso de Ciência da Computação - UFF, jpmsouza@id.uff.br.} 
+
+Leandro Santiago de Araújo\footnote{Orientador - Instituto de Computação - UFF, leandro@ic.uff.br.} 
+
+\end{flushright}
+
+\vspace{\onelineskip}
+
+\begin{center}
+    \textbf{Resumo}
+\end{center}
+
+\vspace{-.3cm}
+
+\noindent 
+    O diagnóstico de doenças em plantas a partir de imagens de folhas tem sido feito com redes neurais convolucionais (CNNs) cada vez maiores, que exigem mais
+    poder de processamento das GPUs e consomem muita energia. Esse custo dificulta o acesso de pequenos e médios produtores rurais, assim como o de instituições com pouca infraestrutura de IA. Este trabalho compara modelos de alto custo computacional (também chamados de RedAI) e de baixo custo (Green AI) na classificação de doenças em folhas de plantas, com o objetivo de identificar o melhor equilíbrio entre qualidade e custo. Foram avaliadas três CNNs robustas (VGG16, ResNet50 e ResNet18), quatro CNNs leves (MobileNetV2, MobileNetV3-Large, MobileNetV3-Small e SqueezeNet 1.1)e uma rede neural sem peso (WiSARD), em um conjunto de imagens de laboratório (PlantVillage) e três conjuntos \textit{in loco} (PlantDoc, FieldPlant e Cassava), rodando 96 execuções na GPU dedicada do DGX. Além do F1 macro, foram medidos a energia de treino e de inferência, as emissões de CO\textsubscript{2}, a latência em GPU e em CPU e o tamanho dos modelos, com a diferença entre consumo total e consumo ocioso da máquina. Em imagens de laboratório, a MobileNetV3-Small atingiu 99.4\% do F1 macro da VGG16 com apenas 5.7\% da energia de treino. Em imagens \textit{in loco}, as CNNs leves alcançaram de 95\% a 98\% do F1 macro do melhor modelo, gastando de 12\% a 53\% da energia de treino, resultando em aumentos de eficiência energética generosa e de velocidades em até 47 vezes em CPU. Na GPU, porém, não foram mais rápidas por imagem. A WiSARD teve o menor custo, mas a qualidade insuficinte nas imagens \textit{in loco}. Os resultados indicam que modelos Green AI são uma boa alternativa para levar o diagnóstico de doenças de plantas ao campo, em hardware modesto e sem GPU, mostram também que o custo de um modelo deve ser avaliado no dispositivo em que será usado.
+
+\vspace{.4cm}
+ 
+\noindent
+\textbf{Palavras-chaves}: Green AI; visão computacional; eficiência energética; classificação de imagens; doenças de plantas; redes neurais convolucionais; redes neurais sem peso.
+ 
+\vspace{\onelineskip}
+
+\begin{center}
+    \textbf{Abstract}
+\end{center}
+
+\vspace{-.3cm}
+\begin{hyphenrules}{english}
+\noindent 
+    Plant disease diagnosis from leaf images has relied on increasingly large convolutional neural networks (CNNs), which require GPUs and consume a great deal of energy. This cost limits access to such tools for small and medium-sized farmers and for institutions with limited infrastructure. This work compares high computational cost models (Red AI) and low-cost models (Green AI) for plant leaf disease classification, aiming to identify the best balance between quality and cost. Three large CNNs (VGG16, ResNet50 and ResNet18), four lightweight CNNs (MobileNetV2, MobileNetV3-Large, MobileNetV3-Small and SqueezeNet 1.1) and a weightless neural network (WiSARD) were evaluated on one laboratory dataset (PlantVillage) and three field datasets (PlantDoc, FieldPlant and Cassava), in 96 GPU runs. In addition to the macro F1-score, training and inference energy, CO2\textsubscript{2} emissions, GPU and CPU latency, and model size were measured, discounting the machine's idle power. On laboratory images, MobileNetV3-Small reached 99.4\% of the VGG16 macro F1-score with 5.7\% of its training energy. On field images, the lightweight CNNs achieved 95\% to 98\% of the best model's macro F1-score, using 12\% to 53\% of its training energy, and were up to 47 times faster on CPU. On the GPU, however, they were not faster per image. WiSARD had the lowest cost of all models, but insufficient quality on field images. The results indicate that Green AI models are a viable alternative to bring plant disease diagnosis to the field, on simple hardware without a GPU, and show that the cost of a model should be assessed on the device where it will be used.
+
+
+\end{hyphenrules}
+\vspace{.4cm}
+ 
+\noindent \textbf{Keywords}: Green AI; computer vision; energy efficiency; image classification; plant diseases; convolutional neural networks; weightless neural networks.
+
+\vspace{.4cm}
+
+\noindent \textbf{Aprovado em:} dd/mm/aaaa.~~~\textbf{Versão Final em:} dd/mm/aaaa
+
+% ---------------------------------------------------------------------
+% Corpo do texto: cada seção fica em um arquivo da pasta secoes/
+% ---------------------------------------------------------------------
+\input{secoes/introducao}
+\input{secoes/referencial}
+\input{secoes/trabalhos-relacionados}
+\input{secoes/metodologia}
+\input{secoes/resultados}
+\input{secoes/conclusao}
+\input{secoes/declaracoes}
+
+\newpage
+\bibliography{references}
+
+\newpage
+\renewcommand{\listfigurename}{APÊNDICE A - Lista de ilustrações}
+\listoffigures
+
+\newpage
+\renewcommand{\listtablename}{APÊNDICE B - Lista de tabelas}
+\listoftables
+
+% Apêndice C e Anexo A (opcionais): descomente quando houver conteúdo.
+% \begin{appendices}
+% \newpage
+% \chapter* {APÊNDICE C}
+% \noindent
+% Os apêndices A e B devem conter a lista de ilustrações e tabelas, respectivamente. Os apêndices seguintes podem ser usados para apresentar textos elaborados pelo próprio autor, a fim de complementar a sua argumentação. Por exemplo, no caso de desenvolvimento de sistemas, podem constar nos apêndices os artefatos gerados da análise de sistemas, como protótipos de telas, casos de uso, diagramas UML, ou a lista de requisitos de negócio e de usuário.
+%
+% \newpage
+% \chapter*{ANEXO A}
+% \noindent
+% Seção opcional. Anexos são os documentos de autoria externa, ou não elaborados pelo autor, que servem de fundamentação, comprovação ou ilustração.
+% \end{appendices}
+
+\newpage
+\chapter*{Agradecimentos}
+\noindent
+Seção opcional. Oportunidade para o(s) autor(es) registrar(em) os agradecimentos, em especial, quando o artigo recebeu ajuda financeira de alguma instituição de fomento, ou represente o resultado de um trabalho colaborativo ou multidisciplinar, envolvendo áreas externas ao Instituto de Computação.
+
+\end{document}
